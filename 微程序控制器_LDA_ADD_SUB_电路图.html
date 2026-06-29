@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微程序控制器电路图 —— LDA / ADD / SUB（RA·RB·RC 三数码管）</title>
+<style>
+:root{
+  --paper:#e8ebdb; --ink:#23281c; --line:#c9cdb8; --card:#fdfcf6;
+  --maroon:#982b22; --green:#1e6b22; --blue:#1a3fbf; --amber:#9a4a0e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f1e7;color:var(--ink);
+     font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.65}
+code,.mono{font-family:'IBM Plex Mono','Cascadia Mono',Consolas,monospace}
+#side{position:fixed;top:0;left:0;bottom:0;width:212px;background:#262b1e;color:#d8dcc6;
+      padding:18px 0;overflow-y:auto;z-index:10}
+#side h1{font-size:15px;margin:0 16px 4px;color:#fff;letter-spacing:.5px}
+#side .sub{font-size:11px;color:#9aa08a;margin:0 16px 14px}
+#side a.nav{display:block;padding:9px 16px;color:#d8dcc6;text-decoration:none;font-size:13px;
+            border-left:3px solid transparent}
+#side a.nav:hover{background:#333a29}
+#side a.nav.active{background:#3c4430;border-left-color:#e8a04c;color:#fff;font-weight:700}
+#side a.nav small{display:block;color:#9aa08a;font-size:10px;font-weight:400}
+#side .foot{margin:18px 16px 0;font-size:10.5px;color:#7d8470;border-top:1px solid #3c4430;padding-top:10px}
+#main{margin-left:212px;padding:20px 26px 60px;max-width:1500px}
+.exp-section{display:none}
+.exp-section.active{display:block}
+.exp-head h2{margin:0 0 4px;font-size:21px}
+.exp-head .badges{margin:2px 0 10px}
+.exp-head .summary{background:#eef6ea;border:1px solid #b6d6ad;border-left:4px solid #3f9a45;border-radius:7px;
+                   padding:9px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.6;color:#2c3a26;max-width:1180px}
+.exp-head .summary b{color:#1e6b22;font-weight:700}
+.exp-head .summary .lab{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#3f9a45;
+                        border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:1px;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;margin-right:6px;
+       background:#e3e7d3;color:#4e5540;border:1px solid #c9cdb8}
+.badge.ok{background:#dcefd8;color:#1e5b22;border-color:#a8d3a0}
+.badge.src{background:#e7e3f3;color:#4a3d7a;border-color:#c5bce0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.toolbar button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 12px;
+                font-size:12.5px;cursor:pointer;color:var(--ink)}
+.toolbar button:hover{border-color:#8a8f7c;background:#f6f5ea}
+.toolbar input{border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12.5px;width:170px}
+.net-status{font-size:12px;color:#5a6048;background:#f1f0e2;border:1px solid var(--line);
+            border-radius:6px;padding:5px 12px;margin-bottom:8px;min-height:18px}
+.net-status b{font-weight:700}
+.schwrap{background:var(--paper);border:1.5px solid #b9bda6;border-radius:8px;overflow:hidden;
+         box-shadow:0 2px 10px rgba(60,60,40,.10)}
+.schsvg{display:block;width:100%;height:72vh;cursor:grab;touch-action:none}
+.schsvg:active{cursor:grabbing}
+.schsvg.dimmed [data-net]{opacity:.16;transition:opacity .12s}
+.schsvg.dimmed [data-net].hl{opacity:1}
+.schsvg [data-net].hl text{font-weight:700}
+.schsvg [data-net].hl path,.schsvg [data-net].hl line{stroke-width:3px}
+.schsvg g[data-net]{cursor:pointer}
+.legendrow{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#5a6048;margin:8px 2px 4px}
+.legendrow .chipdot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-top:14px}
+.card h3{margin:0 0 10px;font-size:15px;color:#3c4430;border-left:4px solid #e8a04c;padding-left:9px}
+table.tb{border-collapse:collapse;width:100%;font-size:12.8px}
+table.tb th,table.tb td{border:1px solid #ddd9c3;padding:5px 10px;text-align:left;vertical-align:top}
+table.tb th{background:#f1f0e2;font-weight:700;white-space:nowrap}
+table.tb td.mono,table.tb th.mono{font-family:'IBM Plex Mono',Consolas,monospace;font-size:12px}
+.netchip{display:inline-block;font-family:'IBM Plex Mono',Consolas,monospace;font-weight:700;font-size:12px;
+         padding:1px 7px;border-radius:4px;background:#fff;border:1.4px solid;cursor:pointer;white-space:nowrap}
+.netchip:hover{filter:brightness(1.12);background:#fffbe8}
+details{margin-top:14px}
+details>summary{cursor:pointer;font-size:15px;font-weight:700;color:#3c4430;
+                background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 18px}
+details[open]>summary{border-radius:8px 8px 0 0}
+details>.card{margin-top:0;border-radius:0 0 8px 8px;border-top:none}
+.callout{background:#fff8e8;border:1px solid #e2c98a;border-left:4px solid #d49a2a;border-radius:6px;
+         padding:10px 14px;margin-top:12px;font-size:13px}
+.callout b{color:#8a5d0b}
+ol.steps{padding-left:22px;margin:4px 0}
+ol.steps li{margin-bottom:7px}
+.kbd{font-size:11px;background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.tguide{font-size:13px}
+.tguide .ctrls{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:10px}
+.tguide .ctrls th,.tguide .ctrls td{border:1px solid #ddd9c3;padding:4px 9px;text-align:left;vertical-align:top}
+.tguide .ctrls th{background:#f1f0e2;font-weight:700;white-space:nowrap}
+.tguide .sig{font-family:'IBM Plex Mono',Consolas,monospace;font-weight:700;color:#3c4430}
+.tguide .rule{background:#fff8e8;border:1px solid #e2c98a;border-left:4px solid #d49a2a;border-radius:6px;padding:8px 12px;margin:6px 0;font-size:12.5px}
+.tguide .idle{background:#eef3fb;border:1px solid #b9cdec;border-left:4px solid #5a82c8;border-radius:6px;padding:8px 12px;margin:6px 0 12px;font-size:12.5px}
+.tguide .stp{border:1px solid #d7d3bd;border-radius:8px;margin:10px 0;overflow:hidden;background:#fff}
+.tguide .stp>.hd{background:#eef0e2;padding:6px 12px;font-weight:700;color:#3c4430;border-bottom:1px solid #e0dcc6}
+.tguide .stp>.hd .num{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;background:#3c4430;color:#fff;border-radius:50%;font-size:11px;margin-right:8px}
+.tguide .stp>.bd{padding:9px 12px}
+.tguide .swrow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;align-items:center}
+.tguide .swrow .lab{color:#7d8470;font-size:11.5px;margin-right:2px}
+.tguide .swc{display:inline-block;font-family:'IBM Plex Mono',Consolas,monospace;font-size:11.5px;font-weight:700;
+             padding:2px 8px;border-radius:5px;border:1.3px solid;white-space:nowrap}
+.tguide .swc.lo{background:#dcefd8;border-color:#5fa867;color:#1e5b22}
+.tguide .swc.hi{background:#f1efe6;border-color:#bdb89e;color:#85806a}
+.tguide .swc.dat{background:#e3ecfb;border-color:#88a6dd;color:#27457f}
+.tguide .swc.pulse{background:#fbe9d4;border-color:#d99a4e;color:#9a531a}
+.tguide .ln{margin:3px 0}
+.tguide .ln .k{display:inline-block;min-width:38px;color:#7d8470;font-weight:700;font-size:11.5px;vertical-align:top}
+.tguide .ln.show .v{font-weight:700;color:#a3271a}
+.tguide .ln .seg{display:inline-block;font-family:'IBM Plex Mono',Consolas,monospace;font-weight:700;font-size:13px;
+                 background:#15180f;color:#ff5a44;border-radius:4px;padding:1px 8px;letter-spacing:2px;margin-right:6px}
+.busdemo{font-size:13px}
+.busdemo .drv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed #e0dcc6}
+.busdemo .drv .nm{min-width:118px;font-weight:700;color:#3c4430}
+.busdemo .drv .src{color:#7d8470;font-size:11.5px;min-width:74px}
+.busdemo .en{font-family:'IBM Plex Mono',Consolas,monospace;font-weight:700;font-size:12px;cursor:pointer;
+             border:1.4px solid #c9cdb8;border-radius:6px;padding:3px 11px;background:#fff;color:#8a8f7c;white-space:nowrap}
+.busdemo .en.on{background:#dcefd8;border-color:#3f9a45;color:#1e5b22}
+.busdemo .valbox{display:flex;align-items:center;gap:6px}
+.busdemo .valbox label{color:#5a6048;font-size:12px}
+.busdemo input.hex{width:54px;text-align:center;font-family:'IBM Plex Mono',Consolas,monospace;font-weight:700;
+                   font-size:13px;border:1.4px solid #c9cdb8;border-radius:6px;padding:3px 4px}
+.busdemo .bits{display:flex;gap:3px}
+.busdemo .bit{width:17px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:3px;
+              font-family:'IBM Plex Mono',Consolas,monospace;font-size:11px;font-weight:700;border:1px solid #ccc;color:#888;background:#f4f3ea}
+.busdemo .bit.one{background:#fde2dd;border-color:#d8806f;color:#a3271a}
+.busdemo .bit.zero{background:#e3ecfb;border-color:#88a6dd;color:#27457f}
+.busdemo .busrow{margin-top:12px;padding:12px 14px;border-radius:8px;border:2px solid;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.busdemo .busrow .verdict{font-weight:700;font-size:15px}
+.busdemo .busrow .hexbig{font-family:'IBM Plex Mono',Consolas,monospace;font-weight:700;font-size:26px;letter-spacing:2px}
+.busdemo .busbits .bit{width:21px;height:26px;font-size:13px}
+.busdemo .busbits .bit.x{background:#e0301e;border-color:#8a160a;color:#fff;animation:blinkconf .6s steps(1) infinite}
+.busdemo .busbits .bit.z{background:#e9e7dc;border-color:#c9cdb8;color:#aaa}
+@keyframes blinkconf{50%{background:#ff7a6b}}
+.busdemo .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.busdemo .presets button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 11px;font-size:12px;cursor:pointer}
+.busdemo .presets button:hover{background:#f6f5ea;border-color:#8a8f7c}
+.busdemo .axis{display:flex;gap:3px;color:#a8ad97;font-size:9px;font-family:monospace}
+.busdemo .axis span{width:21px;text-align:center}
+body.shot #side,body.shot .toolbar,body.shot .net-status,body.shot #legendbox,
+body.shot .exp-head,body.shot .card,body.shot details,body.shot .legendrow,
+body.shot .callout,body.shot p{display:none!important}
+body.shot #main{margin:0;padding:0;max-width:none}
+body.shot .schsvg{height:auto}
+@media print{
+  #side,.toolbar,.net-status,#legendbox{display:none!important}
+  #main{margin:0;padding:0;max-width:none}
+  .schsvg{height:auto;min-height:600px}
+  details{page-break-inside:avoid}
+  details>summary{display:none}
+  details>.card{display:block!important;border-top:1px solid var(--line);border-radius:8px}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<nav id="side">
+  <h1>微程序控制器 · LDA/ADD/SUB</h1>
+  <p class="sub">单总线 · 74LS181 ALU · RA/RB/RC 三数码管</p>
+  <div id="navlist"></div>
+  <div class="foot">
+    悬停/点击任意<b>网络标号</b>可高亮整条网络；滚轮缩放、拖拽平移、双击复位。<br><br>
+    顶部“▶ 在线运行仿真”可单步/连续运行，实时看三只数码管显示 6 / 5→B→7 / 4。<br><br>
+    图中所有元件名 = Proteus 8 元件库关键字（按 P 检索）。
+  </div>
+</nav>
+<main id="main">
+  <details id="legendbox" open>
+    <summary>📖 图例与 Proteus 通用画法（先读这个）</summary>
+    <div class="card">
+      <table class="tb">
+        <tr><th>图上画法</th><th>含义 / Proteus 操作</th></tr>
+        <tr><td><b class="mono" style="color:#0b41c0">DBUS3</b> 彩色粗体文字</td><td><b>网络标号</b>：全图同名即互相连通。</td></tr>
+        <tr><td>蓝色粗线</td><td><b>总线 Bus</b>：示意一组同名网络走向。</td></tr>
+        <tr><td>墨绿细线</td><td>普通导线（局部直连）。</td></tr>
+        <tr><td>红↑/三横线</td><td>POWER(+5V) / GROUND 终端。</td></tr>
+        <tr><td>引脚名上划线</td><td>低有效（名字前 ~ 同义，如 ~OE、/RA_BUS）。</td></tr>
+        <tr><td>虚线圆角框</td><td>功能分块；橙框=本设计新增/重点部分。</td></tr>
+      </table>
+      <div class="callout">💡 本设计两页：<b>① 数据通路</b>（ALU+RA/RB/RC+总线+数码管）与 <b>② 微程序控制器</b>（控存+μAR+取指+RAM）。控制信号(如 /RA_BUS、LDRA、BS、CP)在两页用同名标号呼应。</div>
+    </div>
+  </details>
+  <div id="sections"></div>
+</main>
+<script>
+window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#b00;color:#fff;padding:6px 14px;z-index:99;font:13px monospace';d.textContent='JS ERROR: '+m+' @ '+(s||'').split('/').pop()+':'+l;document.body.appendChild(d);};
+</script>
+<script>
+/* ====== 附录 B-1：渲染引擎 schematic.js（原样）====== */
+/* ============================================================
+ * schematic.js —— Proteus 风格 SVG 电路图渲染引擎
+ * 声明式数据 → SVG：芯片/门/开关/按钮/LED/数码管/总线/网络标号
+ * 特性：同名网络悬停高亮、引脚 tooltip、自动汇总接线清单(netUse)
+ * ============================================================ */
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = {
+    paper:  '#e8ebdb', grid:   '#d8dcc6', body:   '#f4eeda', border: '#982b22',
+    pinNum: '#b0342a', pinTxt: '#1f2b56', wire:   '#1e6b22', bus:    '#1a3fbf',
+    ref:    '#3c3c50', part:   '#6b6b5a', gnd:    '#1e6b22', vcc:    '#c02828',
+  };
+  const FALLBACK = ['#0b41c0', '#00788a', '#c02845', '#7a2e8e', '#b05a00', '#2e6b17', '#8c2b5c', '#444466'];
+  function el(parent, tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) if (attrs[k] !== undefined && attrs[k] !== null) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function estW(s, size) {
+    let w = 0;
+    for (const ch of String(s)) w += ch.charCodeAt(0) > 255 ? size : size * 0.62;
+    return w;
+  }
+  function txt(parent, x, y, s, o) {
+    o = o || {};
+    const t = el(parent, 'text', {
+      x, y, fill: o.color || '#222', 'font-size': o.size || 11, 'text-anchor': o.anchor || 'start',
+      'font-family': o.sans ? "'Noto Sans SC',system-ui,sans-serif" : "'IBM Plex Mono','Cascadia Mono',Consolas,monospace",
+      'font-weight': o.bold ? 700 : 400, 'font-style': o.italic ? 'italic' : null,
+    });
+    t.textContent = s;
+    return t;
+  }
+  function tip(node, s) { const t = document.createElementNS(NS, 'title'); t.textContent = s; node.appendChild(t); }
+  function Scene(exp) {
+    this.exp = exp; this.netUse = {}; this.pins = {}; this.wires = [];
+  }
+  Scene.prototype.color = function (net) {
+    if (net === 'VCC') return C.vcc;
+    if (net === 'GND') return C.gnd;
+    for (const [pre, col] of (this.exp.netColors || [])) if (net.indexOf(pre) === 0) return col;
+    let h = 0;
+    for (const ch of net) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return FALLBACK[h % FALLBACK.length];
+  };
+  Scene.prototype.reg = function (net, desc) {
+    if (!net) return;
+    (this.netUse[net] = this.netUse[net] || []).push(desc);
+  };
+  Scene.prototype.regPin = function (key, x, y) { this.pins[key] = { x, y }; };
+  function gndSym(sc, x, y, desc) {
+    const g = el(sc.gLbl, 'g', { 'data-net': 'GND' });
+    el(g, 'path', { d: `M${x},${y} v9 M${x - 8},${y + 9} h16 M${x - 5},${y + 13} h10 M${x - 2},${y + 17} h4`, stroke: C.gnd, 'stroke-width': 1.4, fill: 'none' });
+    tip(g, 'GND（接地终端）' + (desc ? ' · ' + desc : ''));
+    if (desc) sc.reg('GND', desc);
+    return g;
+  }
+  function vccSym(sc, x, y, desc) {
+    const g = el(sc.gLbl, 'g', { 'data-net': 'VCC' });
+    el(g, 'path', { d: `M${x},${y} v-12 M${x - 5},${y - 7} L${x},${y - 13} L${x + 5},${y - 7}`, stroke: C.vcc, 'stroke-width': 1.4, fill: 'none' });
+    tip(g, 'VCC / POWER（+5V 电源终端）' + (desc ? ' · ' + desc : ''));
+    if (desc) sc.reg('VCC', desc);
+    return g;
+  }
+  function netLabel(sc, x, y, name, dir, desc) {
+    const col = sc.color(name);
+    const g = el(sc.gLbl, 'g', { 'data-net': name, cursor: 'pointer' });
+    const anchor = dir === 'l' ? 'end' : 'start';
+    const tx = dir === 'l' ? x - 3 : x + 3;
+    txt(g, tx, y + 4, name, { color: col, size: 11, bold: true, anchor });
+    const w = estW(name, 11) + 8;
+    el(g, 'rect', { x: dir === 'l' ? x - w : x, y: y - 8, width: w, height: 16, fill: 'transparent' });
+    tip(g, `网络标号 ${name} —— 全图同名标号即互相连通` + (desc ? `\n${desc}` : ''));
+    if (desc) sc.reg(name, desc);
+    return g;
+  }
+  function pinNet(sc, x, y, net, dir, desc) {
+    if (!net) return;
+    if (net === 'VCC') { vccSym(sc, x, y, desc); return; }
+    if (net === 'GND') { gndSym(sc, x, y, desc); return; }
+    if (net[0] === '*') { sc.reg(net.slice(1), desc); return; }
+    netLabel(sc, x, y, net, dir, desc);
+  }
+  function chip(sc, it) {
+    const pitch = it.pitch || 22, stub = 26;
+    const L = it.l || [], R = it.r || [];
+    const rows = Math.max(L.length, R.length);
+    const w = it.w || 118, h = 14 + rows * pitch + 4;
+    el(sc.gSym, 'rect', { x: it.x, y: it.y, width: w, height: h, fill: C.body, stroke: C.border, 'stroke-width': 1.4 });
+    txt(sc.gSym, it.x + 2, it.y - 6, it.ref, { color: C.ref, size: 12, bold: true });
+    txt(sc.gSym, it.x + w / 2, it.y + h + 13, it.part, { color: C.part, size: 10, anchor: 'middle' });
+    if (it.note) txt(sc.gSym, it.x + w / 2, it.y + h + 26, it.note, { color: '#8a6d3b', size: 9, anchor: 'middle', sans: true });
+    const side = (arr, isL) => arr.forEach((p, i) => {
+      if (!p) return;
+      const [num, name, net] = p;
+      let gext = 0;
+      if (net === 'GND') {
+        let k = i - 1;
+        while (k >= 0 && arr[k] && arr[k][2] === 'GND') { gext += 14; k--; }
+      }
+      const py = it.y + 14 + i * pitch + 6;
+      const x0 = isL ? it.x : it.x + w;
+      const x1 = isL ? it.x - stub - gext : it.x + w + stub + gext;
+      const g = el(sc.gSym, 'g', net && net[0] !== '*' && net !== 'VCC' && net !== 'GND' ? { 'data-net': net } : {});
+      el(g, 'line', { x1: x0, y1: py, x2: x1, y2: py, stroke: C.border, 'stroke-width': 1.1 });
+      txt(g, isL ? x0 - 5 : x0 + 5, py - 4, num, { color: C.pinNum, size: 9, anchor: isL ? 'end' : 'start' });
+      const bar = name[0] === '~', nm = bar ? name.slice(1) : name;
+      const t = txt(g, isL ? it.x + 6 : it.x + w - 6, py + 4, nm, { color: C.pinTxt, size: 11, anchor: isL ? 'start' : 'end' });
+      if (bar) {
+        const tw = estW(nm, 11);
+        el(g, 'line', { x1: isL ? it.x + 6 : it.x + w - 6 - tw, y1: py - 6, x2: isL ? it.x + 6 + tw : it.x + w - 6, y2: py - 6, stroke: C.pinTxt, 'stroke-width': 1 });
+      }
+      const desc = `${it.ref}.${nm}(脚${num})`;
+      tip(g, `${it.ref} ${it.part} · 脚${num} ${name}` + (net ? `\n接 → ${net.replace('*', '')}` : '（本设计悬空/未用）'));
+      sc.regPin(`${it.ref}.${nm}`, x1, py); sc.regPin(`${it.ref}#${num}`, x1, py);
+      pinNet(sc, x1, py, net, isL ? 'l' : 'r', desc);
+    });
+    side(L, true); side(R, false);
+  }
+  function gateLabel(sc, x, y, ref, part, noPart) {
+    txt(sc.gSym, x, y, ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    if (!noPart) txt(sc.gSym, x, y + 46, part, { color: C.part, size: 8, anchor: 'middle' });
+  }
+  function inv(sc, it) {
+    const { x, y } = it, pn = it.pins || ['', ''];
+    el(sc.gSym, 'path', { d: `M${x},${y - 10} L${x},${y + 10} L${x + 22},${y} z`, fill: C.body, stroke: C.border, 'stroke-width': 1.3 });
+    el(sc.gSym, 'circle', { cx: x + 25.5, cy: y, r: 3.5, fill: C.body, stroke: C.border, 'stroke-width': 1.3 });
+    el(sc.gSym, 'line', { x1: x - 20, y1: y, x2: x, y2: y, stroke: C.border, 'stroke-width': 1.1 });
+    el(sc.gSym, 'line', { x1: x + 29, y1: y, x2: x + 49, y2: y, stroke: C.border, 'stroke-width': 1.1 });
+    txt(sc.gSym, x - 4, y - 4, pn[0], { color: C.pinNum, size: 8, anchor: 'end' });
+    txt(sc.gSym, x + 32, y - 4, pn[1], { color: C.pinNum, size: 8 });
+    gateLabel(sc, x + 11, y - 16, it.ref, '74LS04', it.noPart);
+    sc.regPin(`${it.ref}.A`, x - 20, y); sc.regPin(`${it.ref}.Y`, x + 49, y);
+    pinNet(sc, x - 20, y, it.in, 'l', `${it.ref}.A(脚${pn[0]})`);
+    pinNet(sc, x + 49, y, it.out, 'r', `${it.ref}.Y(脚${pn[1]})`);
+  }
+  function andN(sc, it, nIn, bubble, part) {
+    const { x, y } = it, pn = it.pins || [];
+    const hh = nIn === 2 ? 13 : 17;
+    el(sc.gSym, 'path', { d: `M${x},${y - hh} h15 a${hh},${hh} 0 0 1 0,${hh * 2} h-15 z`, fill: C.body, stroke: C.border, 'stroke-width': 1.3 });
+    if (bubble) el(sc.gSym, 'circle', { cx: x + 15 + hh + 3.5, cy: y, r: 3.5, fill: C.body, stroke: C.border, 'stroke-width': 1.3 });
+    const ox = x + 15 + hh + (bubble ? 7 : 0);
+    el(sc.gSym, 'line', { x1: ox, y1: y, x2: ox + 20, y2: y, stroke: C.border, 'stroke-width': 1.1 });
+    const ys = nIn === 2 ? [y - 7, y + 7] : [y - 11, y, y + 11];
+    const names = ['A', 'B', 'C'];
+    it.ins.forEach((net, i) => {
+      el(sc.gSym, 'line', { x1: x - 20, y1: ys[i], x2: x, y2: ys[i], stroke: C.border, 'stroke-width': 1.1 });
+      txt(sc.gSym, x - 4, ys[i] - 3, pn[i] || '', { color: C.pinNum, size: 8, anchor: 'end' });
+      sc.regPin(`${it.ref}.${names[i]}`, x - 20, ys[i]);
+      pinNet(sc, x - 20, ys[i], net, 'l', `${it.ref}.${names[i]}(脚${pn[i] || '?'})`);
+    });
+    txt(sc.gSym, ox + 3, y - 5, pn[nIn] || '', { color: C.pinNum, size: 8 });
+    gateLabel(sc, x + 14, y - hh - 6, it.ref, part);
+    sc.regPin(`${it.ref}.Y`, ox + 20, y);
+    pinNet(sc, ox + 20, y, it.out, 'r', `${it.ref}.Y(脚${pn[nIn] || '?'})`);
+  }
+  function or8(sc, it) {
+    const { x, y } = it, h = 8 * 14 + 10;
+    el(sc.gSym, 'rect', { x, y, width: 38, height: h, fill: C.body, stroke: C.border, 'stroke-width': 1.3 });
+    txt(sc.gSym, x + 19, y + 16, '≥1', { color: C.pinTxt, size: 12, anchor: 'middle', bold: true });
+    it.ins.forEach((net, i) => {
+      const py = y + 18 + i * 14;
+      el(sc.gSym, 'line', { x1: x - 20, y1: py, x2: x, y2: py, stroke: C.border, 'stroke-width': 1 });
+      sc.regPin(`${it.ref}.I${i}`, x - 20, py);
+      pinNet(sc, x - 20, py, net, 'l', `${it.ref}.IN${i}`);
+    });
+    const oy = y + h / 2;
+    el(sc.gSym, 'line', { x1: x + 38, y1: oy, x2: x + 58, y2: oy, stroke: C.border, 'stroke-width': 1.1 });
+    sc.regPin(`${it.ref}.Y`, x + 58, oy);
+    pinNet(sc, x + 58, oy, it.out, 'r', `${it.ref}.OUT`);
+    txt(sc.gSym, x + 19, y - 6, it.ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(sc.gSym, x + 19, y + h + 12, it.part || 'OR(8输入)', { color: C.part, size: 8, anchor: 'middle' });
+  }
+  function swContact(g, x, y) { el(g, 'circle', { cx: x, cy: y, r: 2.6, fill: '#c0392b', stroke: '#7a1f14', 'stroke-width': 0.8 }); }
+  function swsig(sc, it) {
+    const { x, y } = it;
+    const g = el(sc.gSym, 'g', {});
+    vccSym(sc, x + 16, y + 12, `${it.ref} 上掷端`);
+    gndSym(sc, x + 16, y + 36, `${it.ref} 下掷端`);
+    el(g, 'line', { x1: x + 16, y1: y + 12, x2: x + 46, y2: y + 12, stroke: C.wire, 'stroke-width': 1.4 });
+    el(g, 'line', { x1: x + 16, y1: y + 36, x2: x + 46, y2: y + 36, stroke: C.wire, 'stroke-width': 1.4 });
+    swContact(g, x + 48, y + 12); swContact(g, x + 48, y + 36); swContact(g, x + 76, y + 24);
+    el(g, 'line', { x1: x + 76, y1: y + 24, x2: x + 50, y2: it.dn ? y + 34 : y + 14, stroke: '#333', 'stroke-width': 1.6 });
+    el(g, 'line', { x1: x + 76, y1: y + 24, x2: x + 104, y2: y + 24, stroke: C.wire, 'stroke-width': 1.4 });
+    txt(g, x + 60, y + 52, it.ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(g, x + 60, y + 63, 'SW-SPDT', { color: C.part, size: 8, anchor: 'middle' });
+    tip(g, `${it.ref}（SW-SPDT）：拨上=VCC=1，拨下=GND=0 → 输出 ${it.net}`);
+    sc.regPin(`${it.ref}.C`, x + 104, y + 24);
+    pinNet(sc, x + 104, y + 24, it.net, 'r', `${it.ref}(SPDT 公共端)`);
+  }
+  function swbank(sc, it) {
+    const { x, y } = it, n = it.nets.length, pitch = 26;
+    el(sc.gSym, 'rect', { x: x - 8, y: y - 14, width: 132, height: n * pitch + 34, fill: 'rgba(255,255,255,.35)', stroke: '#b9b39a', 'stroke-width': 1, rx: 4 });
+    txt(sc.gSym, x + 58, y - 1, it.title || `${n}×SW-SPDT`, { color: C.ref, size: 10, bold: true, anchor: 'middle', sans: true });
+    it.nets.forEach((net, i) => {
+      const ry = y + 18 + i * pitch;
+      const g = el(sc.gSym, 'g', {});
+      txt(g, x + 8, ry - 3, 'V', { color: C.vcc, size: 8, anchor: 'end', bold: true });
+      txt(g, x + 8, ry + 11, 'G', { color: C.gnd, size: 8, anchor: 'end', bold: true });
+      swContact(g, x + 14, ry - 6); swContact(g, x + 14, ry + 6); swContact(g, x + 38, ry);
+      el(g, 'line', { x1: x + 38, y1: ry, x2: x + 16, y2: ry - 5, stroke: '#333', 'stroke-width': 1.5 });
+      el(g, 'line', { x1: x + 38, y1: ry, x2: x + 64, y2: ry, stroke: C.wire, 'stroke-width': 1.3 });
+      const ref = `${it.ref}${i}`;
+      tip(g, `${ref}（SW-SPDT）：上掷接 POWER、下掷接 GROUND，公共端 = ${net}`);
+      sc.regPin(`${ref}.C`, x + 64, ry);
+      pinNet(sc, x + 64, ry, net, 'r', `${ref}(SPDT 公共端)`);
+    });
+    txt(sc.gSym, x + 58, y + n * pitch + 14, '上掷=VCC(1) 下掷=GND(0)', { color: '#8a6d3b', size: 8, anchor: 'middle', sans: true });
+  }
+  function btnpull(sc, it) {
+    const { x, y } = it, up = it.pull === 'up';
+    const g = el(sc.gSym, 'g', {});
+    const by = y + 20;
+    if (up) gndSym(sc, x + 12, by + 4, `${it.ref} 按钮左端`); else vccSym(sc, x + 12, by, `${it.ref} 按钮左端`);
+    el(g, 'line', { x1: x + 12, y1: by, x2: x + 34, y2: by, stroke: C.wire, 'stroke-width': 1.4 });
+    swContact(g, x + 36, by); swContact(g, x + 60, by);
+    el(g, 'line', { x1: x + 32, y1: by - 9, x2: x + 64, y2: by - 9, stroke: '#333', 'stroke-width': 2 });
+    el(g, 'line', { x1: x + 48, y1: by - 9, x2: x + 48, y2: by - 15, stroke: '#333', 'stroke-width': 1.4 });
+    el(g, 'line', { x1: x + 60, y1: by, x2: x + 88, y2: by, stroke: C.wire, 'stroke-width': 1.4 });
+    el(g, 'circle', { cx: x + 88, cy: by, r: 2.4, fill: C.wire });
+    const rTop = up ? by - 52 : by + 12;
+    el(g, 'line', { x1: x + 88, y1: by, x2: x + 88, y2: up ? by - 12 : by + 12, stroke: C.wire, 'stroke-width': 1.4 });
+    el(g, 'rect', { x: x + 82, y: up ? by - 40 : by + 12, width: 12, height: 28, fill: C.body, stroke: '#1a5276', 'stroke-width': 1.2 });
+    el(g, 'line', { x1: x + 88, y1: up ? by - 40 : by + 40, x2: x + 88, y2: up ? by - 52 : by + 50, stroke: C.wire, 'stroke-width': 1.4 });
+    if (up) { el(g, 'line', { x1: x + 88, y1: by - 12, x2: x + 88, y2: by - 12, stroke: C.wire }); vccSym(sc, x + 88, by - 52, `${it.ref} 上拉电阻`); }
+    else gndSym(sc, x + 88, by + 50, `${it.ref} 下拉电阻`);
+    txt(g, x + 100, up ? by - 24 : by + 30, '1k', { color: '#1a5276', size: 9 });
+    el(g, 'line', { x1: x + 88, y1: by, x2: x + 112, y2: by, stroke: C.wire, 'stroke-width': 1.4 });
+    txt(g, x + 48, by + 16, it.ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(g, x + 48, by + 27, 'BUTTON', { color: C.part, size: 8, anchor: 'middle' });
+    tip(g, up
+      ? `${it.ref}（BUTTON+1k 上拉）：平时=1，按下=0 —— ${it.net}`
+      : `${it.ref}（BUTTON+1k 下拉）：平时=0，按下产生 0→1 上升沿 —— ${it.net}\n下拉电阻不可省：Proteus 悬空默认高电平，无下拉则没有边沿`);
+    sc.regPin(`${it.ref}.O`, x + 112, by);
+    pinNet(sc, x + 112, by, it.net, 'r', `${it.ref}(BUTTON 经1k${up ? '上' : '下'}拉)`);
+  }
+  function spdt2(sc, it) {
+    const { x, y } = it;
+    const g = el(sc.gSym, 'g', {});
+    netLabel(sc, x + 8, y + 12, it.a, 'l', `${it.ref} 上掷端`);
+    netLabel(sc, x + 8, y + 36, it.b, 'l', `${it.ref} 下掷端`);
+    el(g, 'line', { x1: x + 10, y1: y + 12, x2: x + 34, y2: y + 12, stroke: C.wire, 'stroke-width': 1.4 });
+    el(g, 'line', { x1: x + 10, y1: y + 36, x2: x + 34, y2: y + 36, stroke: C.wire, 'stroke-width': 1.4 });
+    swContact(g, x + 36, y + 12); swContact(g, x + 36, y + 36); swContact(g, x + 62, y + 24);
+    el(g, 'line', { x1: x + 62, y1: y + 24, x2: x + 38, y2: y + 14, stroke: '#333', 'stroke-width': 1.6 });
+    el(g, 'line', { x1: x + 62, y1: y + 24, x2: x + 88, y2: y + 24, stroke: C.wire, 'stroke-width': 1.4 });
+    if (it.la) txt(g, x + 8, y + 2, it.la, { color: '#8a6d3b', size: 8, sans: true, anchor: 'start' });
+    if (it.lb) txt(g, x + 8, y + 50, it.lb, { color: '#8a6d3b', size: 8, sans: true, anchor: 'start' });
+    txt(g, x + 48, y + 66, it.ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(g, x + 48, y + 77, 'SW-SPDT', { color: C.part, size: 8, anchor: 'middle' });
+    tip(g, `${it.ref}（SW-SPDT 二选一）：${it.la || it.a} / ${it.lb || it.b} → ${it.out}`);
+    sc.regPin(`${it.ref}.C`, x + 88, y + 24);
+    pinNet(sc, x + 88, y + 24, it.out, 'r', `${it.ref}(SPDT 公共端)`);
+  }
+  function ledSym(sc, g, x, y) {
+    el(g, 'circle', { cx: x, cy: y, r: 9.5, fill: '#1c1212', stroke: C.border, 'stroke-width': 1.2 });
+    el(g, 'path', { d: `M${x - 4},${y - 4.5} L${x - 4},${y + 4.5} L${x + 3},${y} z`, fill: '#e0301e' });
+    el(g, 'line', { x1: x + 3, y1: y - 4.5, x2: x + 3, y2: y + 4.5, stroke: '#e0301e', 'stroke-width': 1.4 });
+    el(g, 'path', { d: `M${x + 4},${y - 9} l4,-4 M${x + 6},${y - 13} h2 v2 M${x + 8},${y - 6} l4,-4 M${x + 10},${y - 10} h2 v2`, stroke: '#e0301e', 'stroke-width': 1, fill: 'none' });
+  }
+  function ledout(sc, it) {
+    const { x, y } = it;
+    const g = el(sc.gSym, 'g', {});
+    netLabel(sc, x, y, it.net, 'l', it.inv ? `${it.inv}.A(74LS04 输入)` : `${it.led}(LED 阳极)`);
+    let lx = x + 4;
+    if (it.inv) {
+      el(g, 'line', { x1: lx, y1: y, x2: x + 26, y2: y, stroke: C.wire, 'stroke-width': 1.3 });
+      el(g, 'path', { d: `M${x + 26},${y - 9} L${x + 26},${y + 9} L${x + 46},${y} z`, fill: C.body, stroke: C.border, 'stroke-width': 1.2 });
+      el(g, 'circle', { cx: x + 49, cy: y, r: 3, fill: C.body, stroke: C.border, 'stroke-width': 1.2 });
+      txt(g, x + 36, y - 13, it.inv, { color: C.ref, size: 9, anchor: 'middle' });
+      if (it.pins) { txt(g, x + 23, y - 4, it.pins[0], { color: C.pinNum, size: 8, anchor: 'end' }); txt(g, x + 54, y - 4, it.pins[1], { color: C.pinNum, size: 8 }); }
+      el(g, 'line', { x1: x + 52, y1: y, x2: x + 72, y2: y, stroke: C.wire, 'stroke-width': 1.3 });
+      lx = x + 72;
+    } else {
+      el(g, 'line', { x1: lx, y1: y, x2: x + 72, y2: y, stroke: C.wire, 'stroke-width': 1.3 });
+      lx = x + 72;
+    }
+    if (it.res) {
+      el(g, 'rect', { x: lx, y: y - 6, width: 22, height: 12, fill: C.body, stroke: '#1a5276', 'stroke-width': 1.2 });
+      txt(g, lx + 11, y - 9, it.res, { color: '#1a5276', size: 8, anchor: 'middle' });
+      el(g, 'line', { x1: lx + 22, y1: y, x2: lx + 30, y2: y, stroke: C.wire, 'stroke-width': 1.3 });
+      lx += 30;
+    }
+    ledSym(sc, g, lx + 10, y);
+    el(g, 'line', { x1: lx + 20, y1: y, x2: lx + 34, y2: y, stroke: C.wire, 'stroke-width': 1.3 });
+    gndSym(sc, lx + 34, y, `${it.led}(LED 阴极)`);
+    txt(g, lx + 10, y - 16, it.led, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(g, lx + 10, y + 22, 'LED-RED', { color: C.part, size: 7.5, anchor: 'middle' });
+    tip(g, it.inv ? `${it.net} → ${it.inv}(74LS04 反相) → ${it.res ? 'R(' + it.res + ') → ' : ''}${it.led}(LED-RED) → GND\n138/139 输出低有效，经反相后“选中=亮”` : `${it.net} → ${it.res ? 'R(' + it.res + ') → ' : ''}${it.led}(LED-RED) → GND（高电平点亮${it.res ? '；限流电阻不可省，否则直驱输出被钳成不确定' : ''}）`);
+  }
+  function seg7(sc, it) {
+    const { x, y } = it, col = it.color === 'green' ? '#27c840' : '#e0301e';
+    const g = el(sc.gSym, 'g', {});
+    el(g, 'rect', { x, y, width: 50, height: 68, fill: '#15180f', stroke: '#555', 'stroke-width': 1.2 });
+    const sx = x + 16, sw = 18;
+    const segs = [
+      [sx, y + 11, sx + sw, y + 11], [sx + sw + 2, y + 14, sx + sw + 2, y + 31], [sx + sw + 2, y + 37, sx + sw + 2, y + 54],
+      [sx, y + 57, sx + sw, y + 57], [sx - 2, y + 37, sx - 2, y + 54], [sx - 2, y + 14, sx - 2, y + 31], [sx, y + 34, sx + sw, y + 34],
+    ];
+    segs.forEach(s => el(g, 'line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], stroke: col, 'stroke-width': 3.2, opacity: 0.9, 'stroke-linecap': 'round' }));
+    let gext = 0;
+    it.nets.forEach((net, i) => {
+      const py = y + 10 + i * 16;
+      gext = net === 'GND' ? gext + 16 : 0;
+      const x1 = x - 24 - (net === 'GND' ? gext - 16 : 0);
+      el(g, 'line', { x1, y1: py, x2: x, y2: py, stroke: C.border, 'stroke-width': 1 });
+      txt(g, x + 3, py + 3, String(i), { color: '#999', size: 8 });
+      sc.regPin(`${it.ref}.${i}`, x1, py);
+      pinNet(sc, x1, py, net, 'l', `${it.ref}(7SEG-BCD).位${i}`);
+    });
+    txt(g, x + 25, y - 6, it.ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(g, x + 25, y + 80, it.label || '7SEG-BCD', { color: C.part, size: 8.5, anchor: 'middle', sans: true });
+    tip(g, `${it.ref}（7SEG-BCD，${it.color === 'green' ? '绿' : '红'}）—— 4 位输入按 0=最低位，十六进制显示\n${it.label || ''}`);
+  }
+  function clockgen(sc, it) {
+    const { x, y } = it;
+    const g = el(sc.gSym, 'g', {});
+    el(g, 'rect', { x, y, width: 46, height: 30, fill: C.body, stroke: C.border, 'stroke-width': 1.3 });
+    el(g, 'path', { d: `M${x + 7},${y + 21} h6 v-12 h8 v12 h8 v-12 h6 v12 h4`, stroke: '#1a5276', 'stroke-width': 1.4, fill: 'none' });
+    el(g, 'line', { x1: x + 46, y1: y + 15, x2: x + 70, y2: y + 15, stroke: C.border, 'stroke-width': 1.1 });
+    txt(g, x + 23, y - 5, it.ref, { color: C.ref, size: 10, bold: true, anchor: 'middle' });
+    txt(g, x + 23, y + 43, `DClock ${it.freq || ''}`, { color: C.part, size: 8.5, anchor: 'middle' });
+    txt(g, x + 23, y + 55, '★Generator 模式', { color: '#9a3030', size: 7.5, bold: true, anchor: 'middle' });
+    tip(g, `${it.ref}：必须用 Generator 模式的 DClock（数字时钟，${it.freq || '10Hz'}）→ ${it.net}\n切勿用元件库里画方波的 CLOCK 符号——它无仿真模型，会报 “No model specified for CLOCK”、partition analysis 失败`);
+    sc.regPin(`${it.ref}.O`, x + 70, y + 15);
+    pinNet(sc, x + 70, y + 15, it.net, 'r', `${it.ref}(CLOCK ${it.freq || ''})`);
+  }
+  function probe(sc, it) {
+    const { x, y } = it;
+    const g = el(sc.gSym, 'g', {});
+    el(g, 'rect', { x: x, y: y - 8, width: 16, height: 16, fill: '#fff', stroke: '#666', 'stroke-width': 1.1, rx: 2 });
+    el(g, 'circle', { cx: x + 8, cy: y, r: 3.2, fill: '#c02845' });
+    el(g, 'line', { x1: x - 18, y1: y, x2: x, y2: y, stroke: C.wire, 'stroke-width': 1.2 });
+    txt(g, x + 8, y + 22, 'LOGICPROBE', { color: C.part, size: 7, anchor: 'middle' });
+    tip(g, `LOGICPROBE 逻辑探针 —— 观察 ${it.net}`);
+    pinNet(sc, x - 18, y, it.net, 'l', 'LOGICPROBE(逻辑探针)');
+  }
+  function block(sc, it) {
+    const acc = it.accent;
+    el(sc.gBlk, 'rect', {
+      x: it.x, y: it.y, width: it.w, height: it.h, rx: 8,
+      fill: acc ? 'rgba(252,231,206,.45)' : 'rgba(255,255,255,.30)',
+      stroke: acc ? '#c25e18' : '#9aa08a', 'stroke-width': acc ? 1.8 : 1.2, 'stroke-dasharray': '7,5',
+    });
+    const w = estW(it.title, 12) + 18;
+    el(sc.gBlk, 'rect', { x: it.x + 10, y: it.y - 11, width: w, height: 22, rx: 4, fill: acc ? '#fbe2c8' : '#efead8', stroke: acc ? '#c25e18' : '#9aa08a', 'stroke-width': 1 });
+    txt(sc.gBlk, it.x + 19, it.y + 4, it.title, { color: acc ? '#9a4a0e' : '#555', size: 12, bold: true, sans: true });
+    if (acc) {
+      el(sc.gBlk, 'rect', { x: it.x + it.w - 64, y: it.y - 11, width: 54, height: 22, rx: 11, fill: '#c25e18' });
+      txt(sc.gBlk, it.x + it.w - 37, it.y + 4, '新 增', { color: '#fff', size: 11, bold: true, anchor: 'middle', sans: true });
+    }
+  }
+  function busline(sc, it) {
+    const d = it.pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ');
+    const g = el(sc.gWire, 'g', {});
+    el(g, 'path', { d, stroke: C.bus, 'stroke-width': 5, fill: 'none', opacity: 0.85, 'stroke-linecap': 'round' });
+    if (it.label) {
+      const [x, y] = it.pts[0];
+      const vertical = it.pts.length > 1 && Math.abs(it.pts[1][0] - x) < 4;
+      const t = txt(sc.gLbl, x + (vertical ? 8 : 4), y + (vertical ? 18 : -8), it.label, { color: C.bus, size: 12, bold: true, italic: true });
+      if (vertical && it.rotate !== false) t.setAttribute('transform', `rotate(90 ${x + 8} ${y + 18})`);
+    }
+    tip(g, `${it.label || '总线'} —— Proteus 中用 Bus 工具绘制，分支线贴网络标号(如 ${it.tipnet || 'BUS0..7'})后汇入`);
+  }
+  function wire(sc, it) {
+    const pts = it.pts.map(p => {
+      if (typeof p === 'string') {
+        const key = p.slice(1);
+        const pp = sc.pins[key];
+        if (!pp) { console.warn('未找到引脚: ' + key); return [0, 0]; }
+        return [pp.x, pp.y];
+      }
+      return p;
+    });
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ');
+    const g = el(sc.gWire, 'g', it.net ? { 'data-net': it.net } : {});
+    el(g, 'path', { d, stroke: it.color || C.wire, 'stroke-width': it.width || 1.5, fill: 'none', 'stroke-linejoin': 'round' });
+    el(g, 'path', { d, stroke: 'transparent', 'stroke-width': 9, fill: 'none' });
+    if (it.net) tip(g, `导线 —— 网络 ${it.net}`);
+    if (it.net && it.desc) sc.reg(it.net, it.desc);
+    return g;
+  }
+  function dot(sc, it) { el(sc.gLbl, 'circle', { cx: it.x, cy: it.y, r: 2.6, fill: it.color || C.wire, 'data-net': it.net || null }); }
+  const HANDLERS = {
+    block, text: (sc, it) => txt(sc.gLbl, it.x, it.y, it.s, it),
+    chip, inv,
+    and2: (sc, it) => andN(sc, it, 2, false, '74LS08'),
+    nand3: (sc, it) => andN(sc, it, 3, true, '74LS10'),
+    or8,
+    swsig, swbank, btnpull, spdt2, ledout, seg7, clock: clockgen, probe,
+    gnd: (sc, it) => gndSym(sc, it.x, it.y, it.desc), vcc: (sc, it) => vccSym(sc, it.x, it.y, it.desc),
+    net: (sc, it) => {
+      el(sc.gWire, 'line', { x1: it.x, y1: it.y, x2: it.x + (it.dir === 'l' ? -10 : 10), y2: it.y, stroke: C.wire, 'stroke-width': 1.4, 'data-net': it.name });
+      netLabel(sc, it.x + (it.dir === 'l' ? -10 : 10), it.y, it.name, it.dir, it.desc);
+    },
+    bus: busline, wire, dot,
+    rect: (sc, it) => el(sc.gSym, 'rect', { x: it.x, y: it.y, width: it.w, height: it.h, fill: it.fill || 'none', stroke: it.stroke || '#888', 'stroke-width': it.sw || 1.2, rx: it.rx || 0 }),
+  };
+  function renderScene(host, exp) {
+    const sc = new Scene(exp);
+    const [W, H] = exp.canvas;
+    const svg = el(null, 'svg', { viewBox: `0 0 ${W} ${H}`, class: 'schsvg', 'data-w': W, 'data-h': H });
+    host.appendChild(svg);
+    el(svg, 'rect', { x: 0, y: 0, width: W, height: H, fill: C.paper });
+    const grid = el(svg, 'g', {});
+    for (let gx = 0; gx <= W; gx += 20) el(grid, 'line', { x1: gx, y1: 0, x2: gx, y2: H, stroke: C.grid, 'stroke-width': gx % 100 ? 0.4 : 0.8 });
+    for (let gy = 0; gy <= H; gy += 20) el(grid, 'line', { x1: 0, y1: gy, x2: W, y2: gy, stroke: C.grid, 'stroke-width': gy % 100 ? 0.4 : 0.8 });
+    sc.gBlk = el(svg, 'g', {});
+    sc.gWire = el(svg, 'g', {});
+    sc.gSym = el(svg, 'g', {});
+    sc.gLbl = el(svg, 'g', {});
+    const wires = [];
+    exp.items.forEach(it => { if (it.t === 'wire' || it.t === 'dot') wires.push(it); else HANDLERS[it.t](sc, it); });
+    wires.forEach(it => HANDLERS[it.t](sc, it));
+    attachInteract(svg, sc);
+    return sc;
+  }
+  function attachInteract(svg, sc) {
+    let pinned = null;
+    const statusEl = svg.closest('.exp-section')?.querySelector('.net-status');
+    function setHL(net) {
+      svg.querySelectorAll('.hl').forEach(n => n.classList.remove('hl'));
+      if (!net) { svg.classList.remove('dimmed'); if (statusEl) statusEl.textContent = '悬停任意网络标号可高亮整条网络；点击可锁定（Esc 取消）'; return; }
+      svg.classList.add('dimmed');
+      svg.querySelectorAll(`[data-net="${CSS.escape(net)}"]`).forEach(n => n.classList.add('hl'));
+      if (statusEl) {
+        const use = sc.netUse[net] || [];
+        statusEl.innerHTML = `<b style="color:${sc.color(net)}">${net}</b> · ${use.length} 个连接点：${use.join('　')}`;
+      }
+    }
+    svg.addEventListener('mouseover', e => { if (pinned) return; const n = e.target.closest('[data-net]'); if (n && n.dataset.net) setHL(n.dataset.net); });
+    svg.addEventListener('mouseout', e => { if (!pinned) setHL(null); });
+    svg.addEventListener('click', e => {
+      const n = e.target.closest('[data-net]');
+      if (n && n.dataset.net) { pinned = pinned === n.dataset.net ? null : n.dataset.net; setHL(pinned); }
+      else { pinned = null; setHL(null); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { pinned = null; setHL(null); } });
+    sc.setHL = (net) => { pinned = net; setHL(net); };
+    const W = +svg.dataset.w, H = +svg.dataset.h;
+    let vb = { x: 0, y: 0, w: W, h: H };
+    const apply = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      const k = e.deltaY > 0 ? 1.15 : 1 / 1.15;
+      const r = svg.getBoundingClientRect();
+      const mx = vb.x + (e.clientX - r.left) / r.width * vb.w;
+      const my = vb.y + (e.clientY - r.top) / r.height * vb.h;
+      vb = { x: mx - (mx - vb.x) * k, y: my - (my - vb.y) * k, w: vb.w * k, h: vb.h * k };
+      apply();
+    }, { passive: false });
+    let drag = null;
+    svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vb: { ...vb }, moved: false }; svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const r = svg.getBoundingClientRect();
+      const dx = (e.clientX - drag.x) / r.width * vb.w, dy = (e.clientY - drag.y) / r.height * vb.h;
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) drag.moved = true;
+      vb.x = drag.vb.x - dx; vb.y = drag.vb.y - dy; apply();
+    });
+    svg.addEventListener('pointerup', e => { if (drag && drag.moved) { e.stopPropagation(); } drag = null; });
+    svg.addEventListener('dblclick', () => { vb = { x: 0, y: 0, w: W, h: H }; apply(); });
+    sc.zoom = (k) => { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb = { w: vb.w * k, h: vb.h * k, x: cx - vb.w * k / 2, y: cy - vb.h * k / 2 }; apply(); };
+    sc.fit = () => { vb = { x: 0, y: 0, w: W, h: H }; apply(); };
+  }
+  window.SCH = { renderScene, colors: C };
+  window.EXPERIMENTS = window.EXPERIMENTS || [];
+})();
+</script>
+<script>
+/* ====== ★数据★：微程序控制器 LDA/ADD/SUB 数据通路 + 控制器 ====== */
+/* ===========================================================================
+ *  ★数据段★ —— 微程序控制器 + ALU + 寄存器(RA/RB/RC) + 单总线 数据通路
+ *  指令: LDA / ADD / SUB ；程序 X=6 Y=5 Z=4 → ADD→RB=B → SUB→RB=7
+ *  只声明数据，引擎/样式照抄附录。跨件连接全部用"同名网络标号"。
+ * ======================================================================== */
+(function(){
+  // ---- 通用网络名生成 ----
+  const arr = (p,n,s)=>Array.from({length:n},(_,i)=>p+(i+(s||0)));     // ['DBUS0'...]
+  const DBUS = arr('DBUS',8);
+
+  // ---- 元件生成器（保证 8 位引脚网络一致、引脚号符合真实芯片）----
+  // 74LS273 八 D 触发器（寄存器）：D←din[] , Q→qout[] , CLK=clk , ~MR=VCC
+  function reg273(ref,x,y,din,qout,clk,note){
+    return { t:'chip', ref, part:'74LS273', x, y, note,
+      l:[[3,'D0',din[0]],[4,'D1',din[1]],[7,'D2',din[2]],[8,'D3',din[3]],
+         [13,'D4',din[4]],[14,'D5',din[5]],[17,'D6',din[6]],[18,'D7',din[7]],
+         null,[11,'CLK',clk],[1,'~MR','VCC']],
+      r:[[2,'Q0',qout[0]],[5,'Q1',qout[1]],[6,'Q2',qout[2]],[9,'Q3',qout[3]],
+         [12,'Q4',qout[4]],[15,'Q5',qout[5]],[16,'Q6',qout[6]],[19,'Q7',qout[7]]] };
+  }
+  // 74LS244 八三态缓冲：A←ain[] , Y→yout[] , 使能 ~1G/~2G=en(低有效)
+  function buf244(ref,x,y,ain,yout,en,note){
+    return { t:'chip', ref, part:'74LS244', x, y, note,
+      l:[[2,'1A1',ain[0]],[4,'1A2',ain[1]],[6,'1A3',ain[2]],[8,'1A4',ain[3]],
+         [11,'2A1',ain[4]],[13,'2A2',ain[5]],[15,'2A3',ain[6]],[17,'2A4',ain[7]],
+         null,[1,'~1G',en],[19,'~2G',en]],
+      r:[[18,'1Y1',yout[0]],[16,'1Y2',yout[1]],[14,'1Y3',yout[2]],[12,'1Y4',yout[3]],
+         [9,'2Y1',yout[4]],[7,'2Y2',yout[5]],[5,'2Y3',yout[6]],[3,'2Y4',yout[7]]] };
+  }
+  // 74LS181 4 位 ALU 片：A,B,F 长度4 ; S 长度4 ; M,Cn ; Cn+4=cn4(进位输出)
+  function alu181(ref,x,y,a,b,f,s,m,cn,cn4,note){
+    return { t:'chip', ref, part:'74LS181', x, y, note, pitch:16,
+      l:[[2,'A0',a[0]],[23,'A1',a[1]],[21,'A2',a[2]],[19,'A3',a[3]],
+         [1,'B0',b[0]],[22,'B1',b[1]],[20,'B2',b[2]],[18,'B3',b[3]],
+         null,[6,'S0',s[0]],[5,'S1',s[1]],[4,'S2',s[2]],[3,'S3',s[3]],[8,'M',m],[7,'Cn',cn]],
+      r:[[9,'F0',f[0]],[10,'F1',f[1]],[11,'F2',f[2]],[13,'F3',f[3]],null,[16,'Cn+4',cn4]] };
+  }
+  // 74LS138 3→8 译码：A/B/C , 使能 G1/~G2A/~G2B , 输出 ~Y0..~Y7
+  function dec138(ref,x,y,a,b,c,g1,g2a,g2b,youts,note){
+    return { t:'chip', ref, part:'74LS138', x, y, note,
+      l:[[1,'A',a],[2,'B',b],[3,'C',c],null,[6,'G1',g1],[4,'~G2A',g2a],[5,'~G2B',g2b]],
+      r:[[15,'~Y0',youts[0]],[14,'~Y1',youts[1]],[13,'~Y2',youts[2]],[12,'~Y3',youts[3]],
+         [11,'~Y4',youts[4]],[10,'~Y5',youts[5]],[9,'~Y6',youts[6]],[7,'~Y7',youts[7]]] };
+  }
+  // 时钟门：CLK_x = LDx · CP （74LS08 与门），把装入控制与主脉冲相与
+  const ckgate = (ref,x,y,ld,out)=>({ t:'and2', ref, x, y, ins:[ld,'CP'], out, pins:['1','2','3'] });
+
+  /* ====================================================================
+   *  页 1 —— 运算器与寄存器数据通路（产生可见的 6/5/4 → B → 7）
+   * ================================================================== */
+  const RA=arr('RA',8), RB=arr('RB',8), RC=arr('RC',8);
+  const DR1=arr('DR1_',8), DR2=arr('DR2_',8), ALU=arr('ALU',8);
+  const items1 = [
+    // —— 功能分块虚线框 ——
+    { t:'block', x:40,  y:70,  w:760, h:1130, title:'① 通用寄存器组 RA/RB/RC（74LS273 锁存 + 74LS244 三态送总线）' },
+    { t:'block', x:940, y:70,  w:760, h:760,  title:'② 运算器 ALU（74LS181×2）+ 暂存器 DR1/DR2', accent:true },
+    { t:'block', x:940, y:860, w:760, h:300,  title:'③ 总线源译码 74LS138：保证任一时刻总线只有一个驱动' },
+
+    // —— 中央单总线 ——
+    { t:'bus', pts:[[860,90],[860,1180]], label:'DBUS[0..7]', tipnet:'DBUS0..DBUS7' },
+    { t:'text', x:806, y:60, s:'单 总 线', size:13, color:'#0b41c0', sans:true, bold:true, anchor:'middle' },
+
+    // —— RA 通道 ——
+    { t:'seg7', ref:'DS_RA', x:70, y:150, color:'red', nets:[RA[0],RA[1],RA[2],RA[3]], label:'RA 数码管(0–F)' },
+    reg273('RA', 250, 110, DBUS, RA, 'CK_RA', 'RA：装入=CK_RA，输出常驻→数码管/缓冲'),
+    ckgate('G1A', 470, 250, 'LDRA', 'CK_RA'),
+    buf244('RAo', 620, 110, RA, DBUS, '/RA_BUS', 'RA→总线（/RA_BUS=0 时）'),
+
+    // —— RB 通道 ——
+    { t:'seg7', ref:'DS_RB', x:70, y:520, color:'red', nets:[RB[0],RB[1],RB[2],RB[3]], label:'RB 数码管(0–F)' },
+    reg273('RB', 250, 480, DBUS, RB, 'CK_RB', 'RB：ADD/SUB 的结果寄存器'),
+    ckgate('G1B', 470, 620, 'LDRB', 'CK_RB'),
+    buf244('RBo', 620, 480, RB, DBUS, '/RB_BUS', 'RB→总线'),
+
+    // —— RC 通道 ——
+    { t:'seg7', ref:'DS_RC', x:70, y:890, color:'red', nets:[RC[0],RC[1],RC[2],RC[3]], label:'RC 数码管(0–F)' },
+    { t:'text', x:55, y:1162, s:'★数码管须显 0–F：寄存器低4位经"十六进制→七段译码"(查表 PROM/GAL) 驱动共阴数码管；', size:9.5, color:'#9a3030', sans:true },
+    { t:'text', x:55, y:1180, s:'纯 7SEG-BCD 只能 0–9、显不出 ADD 后的 B。实时数字见顶部"在线运行仿真"面板。', size:9.5, color:'#9a3030', sans:true },
+    reg273('RC', 250, 850, DBUS, RC, 'CK_RC', 'RC'),
+    ckgate('G1C', 470, 990, 'LDRC', 'CK_RC'),
+    buf244('RCo', 620, 850, RC, DBUS, '/RC_BUS', 'RC→总线'),
+
+    // —— DR1 / DR2 暂存器（ALU 两个操作数）——
+    reg273('DR1', 980, 110, DBUS, DR1, 'CK_DR1', '暂存器1→ALU 的 A 输入'),
+    reg273('DR2', 980, 470, DBUS, DR2, 'CK_DR2', '暂存器2→ALU 的 B 输入'),
+    ckgate('G2A', 1000, 800, 'LDDR1', 'CK_DR1'),
+    ckgate('G2B', 1140, 800, 'LDDR2', 'CK_DR2'),
+    { t:'text', x:980, y:792, s:'DR1/DR2 时钟门：CK_DRx = LDDRx · CP', size:9.5, color:'#2e6b17', sans:true },
+
+    // —— ALU：低 4 位 + 高 4 位 ——
+    alu181('ALU_L', 1240, 110,
+      [DR1[0],DR1[1],DR1[2],DR1[3]], [DR2[0],DR2[1],DR2[2],DR2[3]],
+      [ALU[0],ALU[1],ALU[2],ALU[3]],
+      ['ALU_S0','ALU_S1','ALU_S2','ALU_S3'], 'ALU_M', 'ALU_CN', 'ALU_CN4', '低 4 位片'),
+    alu181('ALU_H', 1240, 460,
+      [DR1[4],DR1[5],DR1[6],DR1[7]], [DR2[4],DR2[5],DR2[6],DR2[7]],
+      [ALU[4],ALU[5],ALU[6],ALU[7]],
+      ['ALU_S0','ALU_S1','ALU_S2','ALU_S3'], 'ALU_M', 'ALU_CN4', '', '高 4 位片（Cn←低片进位）'),
+
+    // —— ALU 结果三态送总线 ——
+    buf244('ALUo', 1490, 110, ALU, DBUS, '/ALU_BUS', 'ALU 结果→总线'),
+    { t:'text', x:1490, y:470, s:'ADD: M=0,S=1001,Cn=1', size:9.5, color:'#7a2e8e', sans:true },
+    { t:'text', x:1490, y:486, s:'SUB: M=0,S=0110,Cn=0', size:9.5, color:'#7a2e8e', sans:true },
+    { t:'text', x:1490, y:506, s:'(A=被减数 B=减数 → A−B)', size:9, color:'#8a6d3b', sans:true },
+
+    // —— 总线源译码器 74LS138 ——
+    dec138('U_BS', 1040, 900, 'BS0','BS1','BS2', 'VCC','GND','GND',
+      ['', '/PC_BUS', '/RAM_BUS', '/ALU_BUS', '/RA_BUS', '/RB_BUS', '/RC_BUS', ''],
+      'BS[2:0]→唯一总线驱动'),
+    { t:'text', x:1320, y:930, s:'微指令 BS 字段 (3位) 译码出 6 个三态使能(低有效)：', size:10.5, color:'#1a3fbf', sans:true },
+    { t:'text', x:1320, y:950, s:'001=PC 010=RAM 011=ALU 100=RA 101=RB 110=RC，000=总线空闲(高阻)', size:10, color:'#5a6048', sans:true },
+    { t:'text', x:1320, y:984, s:'装入控制 LDRA/LDRB/LDRC/LDDR1/LDDR2 由微指令直接给出，', size:10, color:'#1e6b22', sans:true },
+    { t:'text', x:1320, y:1000, s:'与主脉冲 CP 相与(74LS08)后形成各寄存器时钟 CK_*。', size:10, color:'#1e6b22', sans:true },
+    { t:'text', x:1320, y:1024, s:'CP 主脉冲 / 各 LD*、BS* 信号均来自"页2 微程序控制器"。', size:10, color:'#9a3030', sans:true },
+  ];
+
+  /* ====================================================================
+   *  页 2 —— 取指通路 + 微程序控制器
+   * ================================================================== */
+  const PC=arr('PC',8), AR=arr('AR',8), IR=arr('IR',8), UA=arr('UA',6);  // μAR 仅 6 位 → UA0..UA5
+  const NA=arr('NA',6);       // 下址字段 NA0..NA5（完整 6 位）
+  // 74LS161 4 位同步计数器（做 PC）；ent=ENT 进位使能；rco=进位输出网络
+  // 本指令集无转移指令，故 ~LOAD 恒接 VCC（只计数不置数）；~MR 接 ~RESET 复位
+  function cnt161(ref,x,y,din,qout,clk,ent,rco,note){
+    return { t:'chip', ref, part:'74LS161', x, y, note,
+      l:[[1,'~MR','~RESET'],[9,'~LOAD','VCC'],[7,'ENP','PC_INC'],[10,'ENT',ent],[2,'CLK',clk],
+         null,[3,'D0',din[0]],[4,'D1',din[1]],[5,'D2',din[2]],[6,'D3',din[3]]],
+      r:[[14,'Q0',qout[0]],[13,'Q1',qout[1]],[12,'Q2',qout[2]],[11,'Q3',qout[3]],[15,'RCO',rco]] };
+  }
+  // 2764 EPROM（控存/映射）。仅用 A0..A5；A6/A7 兜底接 GND，Vpp/~PGM 接 VCC、~CE/~OE 接 GND 常读
+  function rom2764(ref,x,y,addr,data,note){
+    return { t:'chip', ref, part:'2764', x, y, note,
+      l:[[10,'A0',addr[0]],[9,'A1',addr[1]],[8,'A2',addr[2]],[7,'A3',addr[3]],
+         [6,'A4',addr[4]],[5,'A5',addr[5]],[4,'A6',addr[6]||'GND'],[3,'A7',addr[7]||'GND'],
+         null,[1,'Vpp','VCC'],[20,'~CE','GND'],[22,'~OE','GND'],[27,'~PGM','VCC']],
+      r:[[11,'D0',data[0]],[12,'D1',data[1]],[13,'D2',data[2]],[15,'D3',data[3]],
+         [16,'D4',data[4]],[17,'D5',data[5]],[18,'D6',data[6]],[19,'D7',data[7]]] };
+  }
+
+  const items2 = [
+    { t:'block', x:40,  y:70,  w:830, h:1190, title:'④ 取指/访存通路：PC → AR → 主存 EPROM(2764) → IR' },
+    { t:'block', x:980, y:70,  w:790, h:690,  title:'⑤ 微程序控制器：μAR → 控存 2764×3 → 24 位微指令', accent:true },
+    { t:'block', x:980, y:790, w:790, h:570,  title:'⑥ 下址逻辑(157×2) + 指令译码地址映射 + 复位 + 时序 CP' },
+
+    { t:'bus', pts:[[910,90],[910,1300]], label:'DBUS[0..7]', tipnet:'DBUS0..DBUS7' },
+
+    // —— PC：两片 74LS161（级联）+ 244 三态 ——
+    cnt161('PC_L', 90, 120, [DBUS[0],DBUS[1],DBUS[2],DBUS[3]], [PC[0],PC[1],PC[2],PC[3]], 'CP', 'PC_INC', 'PC_RCO', '低片'),
+    cnt161('PC_H', 90, 470, [DBUS[4],DBUS[5],DBUS[6],DBUS[7]], [PC[4],PC[5],PC[6],PC[7]], 'CP', 'PC_RCO', '', '高片(ENT←低片RCO)'),
+    buf244('PCo', 340, 120, PC, DBUS, '/PC_BUS', 'PC→总线(取指时 PC→AR)'),
+    { t:'text', x:55, y:1010, s:'PC：PC_INC=1 计数(+1)；~MR=~RESET 复位清 0；~LOAD 接 VCC(本指令集无转移)。', size:9.5, color:'#444466', sans:true },
+    { t:'text', x:55, y:1028, s:'两片 74LS161 级联：低片 RCO → 高片 ENT。', size:9.5, color:'#444466', sans:true },
+
+    // —— AR 地址寄存器 ——
+    reg273('AR', 340, 470, DBUS, AR, 'CK_AR', '现行地址→RAM 地址线'),
+    ckgate('GAR', 340, 800, 'LDAR', 'CK_AR'),
+
+    // —— 主存 2764 EPROM（本指令集只读主存，无写内存指令，故用 EPROM 装程序+数据，可直接 Image File 烧录）——
+    { t:'chip', ref:'U_RAM', part:'2764', x:620, y:120, note:'主存 EPROM：~OE=/RAM_BUS 读使能；烧 RAM.HEX',
+      l:[[10,'A0',AR[0]],[9,'A1',AR[1]],[8,'A2',AR[2]],[7,'A3',AR[3]],[6,'A4',AR[4]],[5,'A5',AR[5]],[4,'A6',AR[6]],[3,'A7',AR[7]],
+         [25,'A8','GND'],[24,'A9','GND'],[21,'A10','GND'],[23,'A11','GND'],[2,'A12','GND'],
+         null,[1,'Vpp','VCC'],[20,'~CE','GND'],[22,'~OE','/RAM_BUS'],[27,'~PGM','VCC']],
+      r:[[11,'D0',DBUS[0]],[12,'D1',DBUS[1]],[13,'D2',DBUS[2]],[15,'D3',DBUS[3]],
+         [16,'D4',DBUS[4]],[17,'D5',DBUS[5]],[18,'D6',DBUS[6]],[19,'D7',DBUS[7]]] },
+
+    // —— IR 指令寄存器 ——
+    reg273('IR', 620, 760, DBUS, IR, 'CK_IR', '锁存操作码(供寄存器选择/扩展)；分派由总线直送映射避免同沿竞争'),
+    ckgate('GIR', 620, 1090, 'LDIR', 'CK_IR'),
+
+    // —— 控存 3×2764（横排）→ 24 位微指令（微字段见控存编码表）——
+    rom2764('uM0', 1010, 110, UA, ['BS0','BS1','BS2','LDRA','LDRB','LDRC','LDDR1','LDDR2'], '微指令[0..7]'),
+    rom2764('uM1', 1270, 110, UA, ['LDAR','LDIR','PC_INC','ALU_M','ALU_S0','ALU_S1','ALU_S2','ALU_S3'], '微指令[8..15]'),
+    rom2764('uM2', 1530, 110, UA, ['ALU_CN','P0','NA0','NA1','NA2','NA3','NA4','NA5'], '微指令[16..23]'),
+
+    // —— μAR 微地址寄存器（6 位）——
+    { t:'chip', ref:'U_uAR', part:'74LS174', x:1010, y:480, note:'微地址寄存器 μAR（6位）：CP 上升沿锁存下址 UAN→UA；~MR=~RESET 复位为 000000=取指',
+      l:[[3,'D0','UAN0'],[4,'D1','UAN1'],[6,'D2','UAN2'],[11,'D3','UAN3'],[13,'D4','UAN4'],[14,'D5','UAN5'],
+         null,[9,'CLK','CP'],[1,'~MR','~RESET']],
+      r:[[2,'Q0',UA[0]],[5,'Q1',UA[1]],[7,'Q2',UA[2]],[10,'Q3',UA[3]],[12,'Q4',UA[4]],[15,'Q5',UA[5]]] },
+    { t:'text', x:1300, y:486, s:'控存 3 片地址并联接 UA0..5；~CE=~OE=GND 常读，24 条输出线即全部微命令。', size:9.5, color:'#7a2e8e', sans:true },
+    { t:'text', x:1300, y:504, s:'微字 24 位：uM0=BS/LD，uM1=LDAR/LDIR/PC_INC/ALU，uM2=ALU_CN/P0/NA0..5。', size:9.5, color:'#7a2e8e', sans:true },
+    { t:'text', x:1300, y:522, s:'下址 NA 完整 6 位；本指令集无转移，故省去 PC 置数位 /PC_LD。', size:9.5, color:'#9a4a0e', sans:true },
+
+    // —— 下址 / 映射 ——
+    // ★修正：映射 PROM 地址改接 DBUS（取指 μ01 时操作码已稳定在总线上，避免与 IR 同沿竞争）
+    // ★修正：~OE 接 GND 常使能（映射输出只进 157 的 B 输入，非共享总线；选不选由 P0 决定）
+    { t:'chip', ref:'U_MAP', part:'2764', x:1010, y:835, note:'地址映射 PROM：操作码(总线)→微程序入口；A 接 DBUS、~OE=GND 常读',
+      l:[[10,'A0',DBUS[0]],[9,'A1',DBUS[1]],[8,'A2',DBUS[2]],[7,'A3',DBUS[3]],[6,'A4',DBUS[4]],[5,'A5',DBUS[5]],
+         [4,'A6','GND'],[3,'A7','GND'],null,[1,'Vpp','VCC'],[20,'~CE','GND'],[22,'~OE','GND'],[27,'~PGM','VCC']],
+      r:[[11,'D0','MAP0'],[12,'D1','MAP1'],[13,'D2','MAP2'],[15,'D3','MAP3'],[16,'D4','MAP4'],[17,'D5','MAP5']] },
+    // 下址多路选择 74LS157（低 4 位）：P0=1 选映射 MAP，否则选顺序下址 NA
+    { t:'chip', ref:'U_MUX', part:'74LS157', x:1340, y:835, note:'下址低4位选择：A/B=P0；P0=1→映射入口；P0=0→顺序下址 NA',
+      l:[[1,'A/B','P0'],[2,'1A','NA0'],[3,'1B','MAP0'],[5,'2A','NA1'],[6,'2B','MAP1'],
+         [11,'4A','NA2'],[10,'4B','MAP2'],[14,'3A','NA3'],[13,'3B','MAP3'],null,[15,'~G','GND']],
+      r:[[4,'1Y','UAN0'],[7,'2Y','UAN1'],[9,'4Y','UAN2'],[12,'3Y','UAN3']] },
+    // ★新增：第二片 74LS157 驱动下址高 2 位 UAN4/UAN5（修正原"(略)"导致 μAR D4/D5 悬空）
+    { t:'chip', ref:'U_MUX2', part:'74LS157', x:1340, y:1140, note:'下址高2位选择：UAN4/UAN5（同 P0 选择）',
+      l:[[1,'A/B','P0'],[2,'1A','NA4'],[3,'1B','MAP4'],[5,'2A','NA5'],[6,'2B','MAP5'],null,[15,'~G','GND']],
+      r:[[4,'1Y','UAN4'],[7,'2Y','UAN5']] },
+
+    // —— 复位 ~RESET（低有效，按钮+1k 上拉）——
+    { t:'text', x:1000, y:1200, s:'复位 ~RESET=0 → μAR、PC 清 0（回取指 μ00、PC=00）', size:9.5, color:'#9a3030', sans:true },
+    { t:'btnpull', ref:'KR', x:1020, y:1240, net:'~RESET', pull:'up' },
+
+    // —— 时序 CP ——
+    { t:'btnpull', ref:'KP', x:1490, y:1140, net:'CP_MAN', pull:'down' },
+    { t:'clock', ref:'CLK1', x:1660, y:1160, net:'CP_AUTO', freq:'1Hz' },
+    { t:'spdt2', ref:'SWM', x:1490, y:1250, a:'CP_MAN', b:'CP_AUTO', out:'CP', la:'单步', lb:'连续' },
+    { t:'text', x:1300, y:1340, s:'单步:按一次走一条微指令；连续:DClock 自动', size:9, color:'#9a3030', sans:true },
+  ];
+
+  /* ===========  共享：微程序结构化定义（同时驱动 显示表 + 24位控存编码）  =========== */
+  // bs: 0空 1PC 2RAM 3ALU 4RA 5RB 6RC ; alu:'ADD'/'SUB' ; p0:译码转移 ; na:下址(6位)
+  const MW = [
+    {a:0x00, nm:'取指0',  ops:'PC→AR',             bs:1, ldar:1, na:0x01, note:'AR←(PC)'},
+    {a:0x01, nm:'取指1',  ops:'M[AR]→IR, PC+1, 译码', bs:2, ldir:1, pcinc:1, p0:1, na:0x00, note:'IR←M[PC]; PC+1; 按操作码映射转移'},
+    {a:0x10, nm:'LDA·RA0', ops:'PC→AR',            bs:1, ldar:1, na:0x11, note:'取地址字节'},
+    {a:0x11, nm:'LDA·RA1', ops:'M[AR]→AR, PC+1',   bs:2, ldar:1, pcinc:1, na:0x12, note:'AR←X(=40H)'},
+    {a:0x12, nm:'LDA·RA2', ops:'M[X]→RA',          bs:2, ldra:1, na:0x00, note:'RA←M[40H]=6'},
+    {a:0x14, nm:'LDA·RB0', ops:'PC→AR',            bs:1, ldar:1, na:0x15, note:''},
+    {a:0x15, nm:'LDA·RB1', ops:'M[AR]→AR, PC+1',   bs:2, ldar:1, pcinc:1, na:0x16, note:'AR←Y(=41H)'},
+    {a:0x16, nm:'LDA·RB2', ops:'M[Y]→RB',          bs:2, ldrb:1, na:0x00, note:'RB←M[41H]=5'},
+    {a:0x18, nm:'LDA·RC0', ops:'PC→AR',            bs:1, ldar:1, na:0x19, note:''},
+    {a:0x19, nm:'LDA·RC1', ops:'M[AR]→AR, PC+1',   bs:2, ldar:1, pcinc:1, na:0x1A, note:'AR←Z(=42H)'},
+    {a:0x1A, nm:'LDA·RC2', ops:'M[Z]→RC',          bs:2, ldrc:1, na:0x00, note:'RC←M[42H]=4'},
+    {a:0x20, nm:'ADD0',    ops:'RA→DR1',           bs:4, lddr1:1, na:0x21, note:'DR1←RA'},
+    {a:0x21, nm:'ADD1',    ops:'RB→DR2',           bs:5, lddr2:1, na:0x22, note:'DR2←RB'},
+    {a:0x22, nm:'ADD2',    ops:'ALU(A+B)→RB',      bs:3, alu:'ADD', ldrb:1, na:0x00, note:'RB←6+5=0BH'},
+    {a:0x28, nm:'SUB0',    ops:'RB→DR1',           bs:5, lddr1:1, na:0x29, note:'DR1←RB'},
+    {a:0x29, nm:'SUB1',    ops:'RC→DR2',           bs:6, lddr2:1, na:0x2A, note:'DR2←RC'},
+    {a:0x2A, nm:'SUB2',    ops:'ALU(A−B)→RB',      bs:3, alu:'SUB', ldrb:1, na:0x00, note:'RB←11−4=7'},
+    {a:0x3F, nm:'停机',    ops:'—',                bs:0, na:0x3F, note:'原地循环'},
+  ];
+  const BSNAME=['000空','001PC','010RAM','011ALU','100RA','101RB','110RC'];
+  const hx2=v=>v.toString(16).toUpperCase().padStart(2,'0');
+  // 把一条微指令编码成 24 位（uM0 uM1 uM2），字段位序与控存 3 片 D0..D7 一致
+  function enc(m){
+    let M=0,S=0,CN=0;
+    if(m.alu==='ADD'){ M=0; S=0b1001; CN=1; }       // A+B
+    else if(m.alu==='SUB'){ M=0; S=0b0110; CN=0; }   // A−B
+    const S0=S&1,S1=(S>>1)&1,S2=(S>>2)&1,S3=(S>>3)&1;
+    const uM0=(m.bs&7)|((m.ldra||0)<<3)|((m.ldrb||0)<<4)|((m.ldrc||0)<<5)|((m.lddr1||0)<<6)|((m.lddr2||0)<<7);
+    const uM1=(m.ldar||0)|((m.ldir||0)<<1)|((m.pcinc||0)<<2)|(M<<3)|(S0<<4)|(S1<<5)|(S2<<6)|(S3<<7);
+    const uM2=(CN)|((m.p0||0)<<1)|((m.na&0x3F)<<2);   // D0=CN, D1=P0, D2..7=NA0..5
+    return hx2(uM0)+' '+hx2(uM1)+' '+hx2(uM2);
+  }
+  // 显示表行
+  const microRows = MW.map(m=>[hx2(m.a), m.nm, m.ops, BSNAME[m.bs], (m.alu||'—'), (m.p0?'1':'0'), hx2(m.na), m.note]);
+  // 控存十六进制编码表（HTML，嵌入 notes，可直接对照烧写）
+  const cell='style="border:1px solid #ddd9c3;padding:2px 7px;text-align:center"';
+  const ucodeHexHTML = '<b>控存十六进制编码表（uM0 uM1 uM2，按字段位序，可直接烧写 2764×3）：</b>'+
+    '<div style="overflow:auto"><table style="border-collapse:collapse;font-size:11.5px;margin-top:6px;font-family:Consolas,monospace">'+
+    `<tr style="background:#eef0e2"><th ${cell}>μA</th><th ${cell}>微操作</th><th ${cell}>BS源</th><th ${cell}>ALU</th><th ${cell}>P0</th><th ${cell}>下址</th><th ${cell}>uM0 uM1 uM2</th></tr>`+
+    MW.map(m=>`<tr><td ${cell}>${hx2(m.a)}</td><td ${cell} style="border:1px solid #ddd9c3;padding:2px 7px;text-align:left">${m.ops}</td><td ${cell}>${BSNAME[m.bs]}</td><td ${cell}>${m.alu||'—'}</td><td ${cell}>${m.p0?'1':'0'}</td><td ${cell}>${hx2(m.na)}</td><td ${cell}><b>${enc(m)}</b></td></tr>`).join('')+
+    '</table></div>'+
+    '<div style="margin-top:6px;color:#5a6048">映射 MAP.HEX：地址=操作码低6位→数据=入口微地址　10→10 · 11→14 · 12→18 · 20→20 · 30→28 · 00→3F</div>';
+
+  /* ============================  EXPERIMENTS 推送  ============================ */
+  EXPERIMENTS.push({
+    id:'dp',
+    nav:'① 数据通路',
+    navsub:'ALU·RA/RB/RC·总线',
+    title:'数据通路 —— 单总线 · ALU(74LS181) · 通用寄存器 RA/RB/RC · 三数码管',
+    summary:'单总线结构：三个通用寄存器 <b>RA/RB/RC</b>（74LS273 锁存，输出常驻驱动<b>数码管</b>，并经 74LS244 三态分时上总线）。运算器 <b>74LS181×2</b> 从暂存器 <b>DR1/DR2</b> 取两个操作数，结果经三态送回总线写入目的寄存器。总线源由 74LS138 译码，<b>任一时刻仅一个驱动</b>，从根本上杜绝总线冲突。',
+    meta:[['数据/微程序已校验 ✔','ok'],['RA6 · RB5→B→7 · RC4','ok'],['课程设计·微程序控制器','src']],
+    canvas:[1760, 1230],
+    netColors:[['DBUS','#0b41c0'],['/','#c02845'],['CK_','#b05a00'],['LD','#1e6b22'],
+               ['RA','#00788a'],['RB','#0a8a5a'],['RC','#b06a00'],['DR','#2e6b17'],
+               ['ALU','#7a2e8e'],['BS','#1a3fbf'],['CP','#c02828']],
+    legend:[['单总线 DBUS0..7','#0b41c0'],['三态使能(低有效)','#c02845'],['寄存器时钟 CK_*','#b05a00'],
+            ['装入控制 LD*','#1e6b22'],['ALU 相关 DR/ALU','#7a2e8e']],
+    notes:[
+      '<b>为什么 RA/RB/RC 用 273+244 两片？</b> 273 的 Q 输出常通，可一直点亮数码管；要上总线时再由 244 三态缓冲分时驱动。若直接用 374（三态输出），数码管会在未选中时变高阻而熄灭。',
+      '<b>总线唯一驱动铁律：</b>BS 字段经 74LS138 译码，6 个 /(低有效)使能里任意时刻至多一个为 0；BS=000 时总线高阻空闲。这样无需人为约束即不会冲突。',
+      '<b>ALU 做减法：</b>74LS181 算术模式 M=0；A−B 用 S=0110、Cn=0；A+B 用 S=1001、Cn=1。低片进位 Cn+4 接高片 Cn 实现 8 位级联。SUB RB RC 中 A=DR1=RB(被减数)、B=DR2=RC(减数)。',
+      '<b>数码管显示十六进制(0–F)：</b>ADD 后 RB=11=<b>B</b>H 含 A–F，故不能用纯 7SEG-BCD(只译 0–9)。寄存器低 4 位须经"十六进制→七段译码"(查表 PROM/GAL)驱动共阴数码管。顶部"在线运行仿真"面板已按此正确显示 6 / 5→B→7 / 4。',
+      '<b>说明：</b>顶部内置仿真用行为模型逐条复现微程序、验证<b>算法与数据</b>(RA6/RB:5→B→7/RC4)；门级原理图的接线请在 Proteus 中按本图与微程序表搭建后运行核对。',
+    ],
+    bom:[
+      ['通用寄存器 RA/RB/RC','74LS273','3','8位锁存，Q 常驻→数码管/缓冲；CLK=LD*·CP'],
+      ['寄存器上总线三态','74LS244','3+1','RA/RB/RC 各一片 + ALU 结果一片，~G=/x_BUS'],
+      ['运算器 ALU','74LS181','2','级联成 8 位；M/S0-3/Cn 选功能，Cn+4→高片 Cn'],
+      ['ALU 暂存器','74LS273','2','DR1→A、DR2→B 输入'],
+      ['十六进制译码器','PROM/GAL(查表)','3','低4位→七段(a–g)，可显 0–F（含 B）'],
+      ['七段数码管(共阴)','7SEG-COM-CATHODE','3','RA/RB/RC 各一只，显示低 4 位十六进制'],
+      ['总线源译码','74LS138','1','BS[2:0]→6 个三态使能(低有效)'],
+      ['时钟门','74LS08','5','LD*·CP→CK_*（各寄存器装入脉冲）'],
+    ],
+    steps:[
+      '<b>①</b> 画单总线 DBUS0..7（竖向），所有上总线点贴 DBUS 标号。',
+      '<b>②</b> RA/RB/RC：273 的 D 接 DBUS、Q 接同名 RAx/RBx/RCx；Q0..Q3 接数码管；244 输入 RAx、输出 DBUS、~G 接 /RA_BUS。',
+      '<b>③</b> CK_RA=LDRA·CP（74LS08），接 273 的 CLK；~MR 接 VCC。RB/RC 同理。',
+      '<b>④</b> DR1/DR2(273) 的 Q 接 ALU 的 A/B；两片 181 级联(Cn+4→Cn)；F 经 244(~G=/ALU_BUS)上总线。',
+      '<b>⑤</b> 74LS138：BS0-2 接 ABC、G1=VCC、~G2A=~G2B=GND，输出对应 /PC_BUS…/RC_BUS。',
+    ],
+    roms:[{ chip:'U_RAM(2764) 主存', file:'RAM.HEX', note:'00:10 40 11 41 12 42 20 30 00 … 40:06 41:05 42:04（程序+数据）' }],
+    tests:{
+      head:['步','操作(连按单步至该指令完成)','RA','RB','RC','说明'],
+      rows:[
+        ['1','LDA X RA','6','-','-','RA←M[40H]=6'],
+        ['2','LDA Y RB','6','5','-','RB←M[41H]=5'],
+        ['3','LDA Z RC','6','5','4','RC←M[42H]=4'],
+        ['4','ADD RA RB','6','B','4','RB←6+5=0BH'],
+        ['5','SUB RB RC','6','7','4','RB←11−4=7'],
+      ],
+    },
+    testnote:'⚠️ 数码管十六进制：B 即十进制 11。实时数字见页面顶部"▶ 在线运行仿真"面板（可单步/连续）。',
+    testGuide:{
+      intro:'按"取指→执行"两段式微程序逐条运行；下面给出每条指令完成后三个数码管的读数（核对点）。',
+      controls:[
+        { name:'CP', role:'主脉冲', note:'单步：按一次走一条微指令；连续：DClock 自动' },
+        { name:'BS[2:0]', role:'总线源选择', note:'经138译码出唯一三态使能' },
+        { name:'LDRA/RB/RC', role:'寄存器装入', note:'与 CP 相与成 CK_*' },
+        { name:'ALU_M/S/Cn', role:'ALU 功能', note:'ADD=M0 S9 Cn1；SUB=M0 S6 Cn0' },
+      ],
+      rules:[
+        '总线唯一驱动：任一微指令中 BS 至多选一个源；BS=000 总线空闲。',
+        'LDA 为双字节指令：操作码字节 + 地址字节；取指后 PC 指向地址字节。',
+      ],
+      idle:'上电 μAR=00，BS=000 总线高阻；数码管初值不定，复位后从程序首条开始。',
+      steps:[
+        { n:'1', title:'LDA X RA（X=40H 内存 6）', sw:[['BS','010'],['LDRA','1']],
+          act:'取指→取地址40H→读M[40H]', seg:'6 - -', show:'RA=6', why:'M[40H]=6 经总线写入 RA' },
+        { n:'2', title:'LDA Y RB（Y=41H 内存 5）', sw:[['BS','010'],['LDRB','1']],
+          act:'读 M[41H]=5 → RB', seg:'6 5 -', show:'RB=5', why:'同理装入 RB' },
+        { n:'3', title:'LDA Z RC（Z=42H 内存 4）', sw:[['BS','010'],['LDRC','1']],
+          act:'读 M[42H]=4 → RC', seg:'6 5 4', show:'RC=4', why:'三个源数就位' },
+        { n:'4', title:'ADD RA RB →(RB)', sw:[['BS','011'],['ALU_M','0'],['LDRB','1']],
+          act:'RA→DR1, RB→DR2, DR1+DR2→RB', seg:'6 B 4', show:'RB=B', why:'6+5=11=0BH，进位经 Cn+4 级联' },
+        { n:'5', title:'SUB RB RC →(RB)', sw:[['BS','011'],['ALU_M','0'],['LDRB','1']],
+          act:'RB→DR1, RC→DR2, DR1−DR2→RB', seg:'6 7 4', show:'RB=7', why:'11−4=7（A=RB 被减数）' },
+      ],
+      outro:'最终：RA=6、RB=7、RC=4。完整微指令编码见"② 微程序控制器"页的微程序表。',
+    },
+    debug:[
+      ['数码管不亮','应是 273(常通)+244 结构；若误用 374，未选中即高阻熄灭'],
+      ['总线显示乱码','BS 同时选了两个源 / 138 使能脚 G1·~G2 接错'],
+      ['寄存器存不住','~MR 悬空(应接 VCC) 或 CK_*=LD*·CP 与门接反'],
+      ['ADD 高位错','两片 181 的 Cn+4→Cn 级联漏接'],
+      ['减法结果错','SUB 应 A=被减数；S=0110、Cn=0；A/B 接反会得 B−A'],
+    ],
+    footer:'课程设计：微程序控制器实现 LDA/ADD/SUB —— 数据通路页（RA/RB/RC 三数码管：6 / 5→B→7 / 4）',
+    items:items1,
+  });
+
+  EXPERIMENTS.push({
+    id:'cu',
+    nav:'② 微程序控制器',
+    navsub:'控存·μAR·取指·RAM',
+    title:'微程序控制器 —— 取指通路(PC/AR/RAM/IR) + 控存(2764) + 下址/映射 + 时序',
+    summary:'<b>微程序控制器</b>核心：μAR 寻址<b>控存(3×2764=24位微指令)</b>输出全部控制信号；下址逻辑用 74LS157 在"顺序下址 NA"与"按操作码映射入口"间选择(P0)。取指通路 <b>PC→AR→主存(2764)→IR</b> 完成机器指令读取，IR 操作码经地址映射 PROM 跳到对应微程序段。',
+    meta:[['两段式微程序 取指+执行','ok'],['水平型(全译码)微指令','src'],['含复位/下址157×2','ok']],
+    canvas:[1820, 1400],
+    netColors:[['DBUS','#0b41c0'],['/','#c02845'],['PC','#444466'],['AR','#8c2b5c'],['IR','#2e6b17'],
+               ['UA','#7a2e8e'],['NA','#b05a00'],['MAP','#0a8a5a'],['CP','#c02828'],['UAN','#1a3fbf']],
+    legend:[['总线 DBUS0..7','#0b41c0'],['微地址 UA/UAN','#7a2e8e'],['下址 NA','#b05a00'],
+            ['映射 MAP','#0a8a5a'],['CP 时序','#c02828']],
+    notes:[
+      '<b>两段式微程序：</b>所有指令共用"取指"微段(μ00→μ01)；μ01 置 P0=1，下址由<b>地址映射</b>给出，跳到该指令专属微段(LDA/ADD/SUB)；各微段末条下址=00 回取指。',
+      '<b>水平型微指令：</b>每个控制信号占一位(BS 字段除外，BS 用3位编码经138保证总线唯一驱动)，直观、好调试，正是教学微程序控制器的典型形式。',
+      '<b>LDA 为双字节：</b>μ10 PC→AR；μ11 读地址字节 X 装入 AR 并 PC+1；μ12 读 M[X] 写入目的寄存器。ADD/SUB 为寄存器型，无访存。',
+      '<b>主存为何用 2764 EPROM：</b>本指令集(LDA/ADD/SUB)只<b>从主存取数、不写主存</b>，故主存用 EPROM 存放程序与数据即可，并能直接用 Proteus「Image File」烧 RAM.HEX(SRAM 6116 在多数 Proteus 版本无法装载镜像)。~CE 接 GND、~OE=/RAM_BUS 作读使能(只在被选中时驱动总线)。若日后加写内存指令(如 STA)，再换可读写 RAM 并改用其它方式装初值。',
+      '<b>取指/译码同沿避险：</b>μ01 在同一 CP 沿装 IR 又要按操作码分派，故<b>地址映射 PROM 的地址改接总线 DBUS</b>(此拍操作码已由 RAM 稳定驱动总线)，使 MAP 在边沿前即有效，避免"用旧 IR 分派"的竞争。',
+      '<b>下址完整 6 位：</b>U_MUX(157)出 UAN0..3、U_MUX2(157)出 UAN4/UAN5，均由 P0 在 NA/MAP 间选择，确保 μAR 六位全部被驱动(可达 0x3F)。映射 PROM 的 ~OE 常接 GND(其输出只进 157 的 B 端，非共享总线)。',
+      '<b>复位：</b>~RESET(按钮+1k 上拉)接 μAR.~MR 与两片 PC.~CLR，按下即 μAR=00(取指)、PC=00，便于反复运行。',
+      ucodeHexHTML,
+    ],
+    bom:[
+      ['程序计数器 PC','74LS161','2','8位级联(低RCO→高ENT)；PC_INC 计数；~MR=~RESET；本指令集无转移故 ~LOAD=VCC'],
+      ['地址寄存器 AR','74LS273','1','→RAM 地址线'],
+      ['主存(程序存储器)','2764','1','8K×8 EPROM；装程序+数据，只读取数(本指令集无写内存)，可 Image File 烧录'],
+      ['指令寄存器 IR','74LS273','1','保存操作码(分派改由总线直送映射)'],
+      ['微地址寄存器 μAR','74LS174','1','6 位，CP 上升沿锁存下址；~MR=~RESET'],
+      ['控存','2764','3','24 位微指令(微命令)；A6–A12 接 GND、Vpp 接 VCC、~CE/~OE 接 GND'],
+      ['地址映射','2764(PROM)','1','地址=操作码(总线 D0–5)→微程序入口；~OE=GND'],
+      ['下址选择','74LS157','2','低4位+高2位，NA/映射 二选一(P0)'],
+      ['复位/时序','BUTTON+DClock','2','~RESET 按钮(上拉)；单步按钮(下拉)/DClock 连续'],
+    ],
+    steps:[
+      '<b>①</b> PC(161×2)→244(/PC_BUS)上总线；取指 μ00：BS=001 选 PC，LDAR=1 把 PC 送 AR。',
+      '<b>②</b> 主存(2764) 地址接 AR(A8–A12 接 GND)、数据接 DBUS、~OE=/RAM_BUS、~CE=GND；μ01：BS=010 读指令→IR(同时操作码在总线上)，PC_INC=1。',
+      '<b>③</b> μAR(174) 输出 UA0–5→控存 3×2764 地址(A6–A12 接 GND)；控存 24 位输出即全部微命令。',
+      '<b>④</b> μ01 置 P0=1：映射 PROM(地址=总线 D0–5)输出经 157×2 作为下址 UAN0–5，跳到指令微段入口。',
+      '<b>⑤</b> 复位：~RESET=0 清 μAR/PC。CP：单步用 BUTTON(带1k下拉)产生上升沿，连续用 DClock(Generator 模式)。',
+    ],
+    roms:[
+      { chip:'控存 uM0 (2764)', file:'uM0.HEX', note:'BS0..2/LDRA/LDRB/LDRC/LDDR1/LDDR2（见烧录文件/烧录说明.txt）' },
+      { chip:'控存 uM1 (2764)', file:'uM1.HEX', note:'LDAR/LDIR/PC_INC/ALU_M/ALU_S0..S3' },
+      { chip:'控存 uM2 (2764)', file:'uM2.HEX', note:'ALU_CN/P0/NA0..NA5（下址）' },
+      { chip:'地址映射 U_MAP (2764)', file:'MAP.HEX', note:'地址=操作码 → 入口：10→10,11→14,12→18,20→20,30→28,00→3F' },
+      { chip:'主存 U_RAM (2764)', file:'RAM.HEX', note:'00:10 40 11 41 12 42 20 30 00 … 40:06 41:05 42:04（只读取数）' },
+    ],
+    tests:{
+      head:['μ地址','名称','微操作','BS源','ALU','P0','下址','说明'],
+      rows:microRows,
+    },
+    testnote:'P0=1 的微指令(μ01)下址由操作码映射决定，其余取顺序下址 NA。上方"控存十六进制编码表"给出每条 24 位微码(uM0 uM1 uM2)。',
+    debug:[
+      ['一直停在取指/乱跳','映射 PROM 未烧 / P0 位接错 / 映射 ~OE 接成 P0(应 GND) → 跳不到指令微段'],
+      ['μAR 跑飞','UAN4/UAN5 悬空(须由第二片 157 驱动) → 高位地址不定'],
+      ['上电态不定','μAR/PC 的 ~MR/~CLR 未接 ~RESET，无法复位到取指'],
+      ['PC 不自增','161 的 ENP/ENT 未接 PC_INC，或 CLK 没接 CP，或级联 RCO 漏接'],
+      ['控存输出不定','2764 高位地址 A6–A12 悬空(应 GND)，或 ~CE/~OE 未接 GND'],
+      ['连续模式报 No model','CLOCK 用了无模型符号，应改 DClock Generator 模式'],
+    ],
+    footer:'课程设计：微程序控制器 —— 控制器页（取指 + 控存 + 下址/映射 + 时序）',
+    items:items2,
+  });
+
+  // 把微程序表暴露给"运行仿真"面板使用（供说明展示）
+  window.__MICRO_ROWS__ = microRows;
+  window.__UCODE__ = MW.map(m=>({a:m.a, hex:enc(m)}));
+})();
+
+</script>
+<script>
+/* ====== 附录 B-2：页面编排逻辑（原样）====== */
+(function(){
+  const navList = document.getElementById('navlist');
+  const sections = document.getElementById('sections');
+  const scenes = {};
+  function h(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  EXPERIMENTS.forEach((exp, idx) => {
+    const a = h(`<a class="nav" href="#${exp.id}">${exp.nav}<small>${exp.navsub||''}</small></a>`);
+    a.addEventListener('click', e => { e.preventDefault(); activate(exp.id); });
+    navList.appendChild(a);
+    const sec = h(`<section class="exp-section" id="${exp.id}"></section>`);
+    const badges = (exp.meta||[]).map(m=>`<span class="badge ${m[1]||''}">${m[0]}</span>`).join('');
+    sec.appendChild(h(`<div class="exp-head"><h2>${exp.title}</h2><div class="badges">${badges}</div>${exp.summary?`<div class="summary"><span class="lab">这个实验做什么</span>${exp.summary}</div>`:''}</div>`));
+    const tb = h(`<div class="toolbar">
+        <button data-act="fit">⛶ 适配</button>
+        <button data-act="zin">＋ 放大</button>
+        <button data-act="zout">－ 缩小</button>
+        <input list="nets-${exp.id}" placeholder="🔍 高亮某网络（如 BUS0）" data-act="search">
+        <button data-act="clear">✕ 取消高亮</button>
+        <button data-act="print">🖨 打印本图</button>
+      </div>`);
+    sec.appendChild(tb);
+    sec.appendChild(h(`<div class="net-status">悬停任意网络标号可高亮整条网络；点击可锁定（Esc 取消）</div>`));
+    const wrap = h(`<div class="schwrap"></div>`);
+    sec.appendChild(wrap);
+    if (exp.legend) {
+      sec.appendChild(h(`<div class="legendrow">网络配色：` + exp.legend.map(l =>
+        `<span><span class="chipdot" style="background:${l[1]}"></span>${l[0]}</span>`).join('') + `</div>`));
+    }
+    (exp.notes||[]).forEach(n => sec.appendChild(h(`<div class="callout">${n}</div>`)));
+    if (exp.bom) {
+      const rows = exp.bom.map(r=>`<tr><td><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td style="text-align:center">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+      sec.appendChild(h(`<div class="card"><h3>元件清单（Proteus 库内检索名）</h3>
+        <table class="tb"><tr><th>用途</th><th>Proteus 元件名</th><th>数量</th><th>关键设置 / 说明</th></tr>${rows}</table></div>`));
+    }
+    if (exp.steps) {
+      sec.appendChild(h(`<div class="card"><h3>分块搭建顺序（与图中虚线框对应）</h3>
+        <ol class="steps">${exp.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`));
+    }
+    if (exp.roms) {
+      const inner = exp.roms.map(r=>`<p style="margin:6px 0"><b>${r.chip}</b> ← <code>${r.file}</code>　${r.note||''}</p>`).join('');
+      sec.appendChild(h(`<div class="card"><h3>存储器烧写</h3>${inner}
+        <p style="margin:6px 0;color:#5a6048">操作：双击芯片 → Edit Component → <b>Image File</b> → 选中对应 .hex → OK。烧完在 Debug → Memory Contents 里核对说明书第 4 节表格。</p></div>`));
+    }
+    if (exp.tests) {
+      const head = exp.tests.head.map(x=>`<th>${x}</th>`).join('');
+      const rows = exp.tests.rows.map(r=>`<tr>${r.map(c=>`<td class="mono">${c}</td>`).join('')}</tr>`).join('');
+      sec.appendChild(h(`<details><summary>✅ 通电测试与预期结果（节选自说明书第 5 节）</summary>
+        <div class="card"><table class="tb"><tr>${head}</tr>${rows}</table>
+        ${exp.testnote?`<p style="margin:8px 0 0;color:#5a6048">${exp.testnote}</p>`:''}</div></details>`));
+    }
+    if (exp.testGuide) sec.appendChild(buildTestGuide(exp.testGuide));
+    if (exp.busDemo) sec.appendChild(buildBusDemo(exp.busDemo));
+    sec.appendChild(h(`<details><summary>🔌 接线核对清单（按网络自动汇总，连完逐项打勾）</summary>
+      <div class="card"><div class="netlist">渲染后生成…</div></div></details>`));
+    if (exp.debug) {
+      const rows = exp.debug.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+      sec.appendChild(h(`<details><summary>🛠 调试速查（仿真不对时先查这里）</summary>
+        <div class="card"><table class="tb"><tr><th>症状</th><th>大概率原因</th></tr>${rows}</table></div></details>`));
+    }
+    if (exp.footer) sec.appendChild(h(`<p style="color:#7d8470;font-size:12px;margin-top:14px">${exp.footer}</p>`));
+    sections.appendChild(sec);
+    tb.addEventListener('click', e => {
+      const act = e.target.dataset && e.target.dataset.act, sch = scenes[exp.id];
+      if (!act || !sch) return;
+      if (act==='fit') sch.fit();
+      if (act==='zin') sch.zoom(1/1.25);
+      if (act==='zout') sch.zoom(1.25);
+      if (act==='clear'){ sch.setHL(null); tb.querySelector('input').value=''; }
+      if (act==='print') window.print();
+    });
+    tb.querySelector('input').addEventListener('change', e => {
+      const sch = scenes[exp.id];
+      if (sch && sch.netUse[e.target.value]) sch.setHL(e.target.value);
+    });
+  });
+  function buildTestGuide(tg) {
+    const det = h(`<details><summary>🧭 详细操作指南（逐步 · 每个开关何时为何状态 + 现象 + 原因）</summary>
+      <div class="card"><div class="tguide"></div></div></details>`);
+    const root = det.querySelector('.tguide');
+    let html = '';
+    if (tg.intro) html += `<p style="margin:0 0 10px;color:#5a6048">${tg.intro}</p>`;
+    if (tg.controls && tg.controls.length) {
+      html += `<table class="ctrls"><tr><th>信号 / 元件</th><th>作用</th><th>说明</th></tr>` +
+        tg.controls.map(c => `<tr><td class="sig">${c.name}</td><td>${c.role||''}</td><td>${c.note||''}</td></tr>`).join('') +
+        `</table>`;
+    }
+    (tg.rules||[]).forEach(r => html += `<div class="rule">⚠️ ${r}</div>`);
+    if (tg.idle) html += `<div class="idle"><b>上电初始（安全态）：</b>${tg.idle}</div>`;
+    const swChip = pair => {
+      const name = pair[0], val = String(pair[1]);
+      let cls = 'dat';
+      if (val === '0') cls = 'lo'; else if (val === '1') cls = 'hi';
+      else if (/按|press|脉冲|pulse|↑/.test(val)) cls = 'pulse';
+      return `<span class="swc ${cls}">${name}${pair.length>1?'='+val:''}</span>`;
+    };
+    (tg.steps||[]).forEach(s => {
+      html += `<div class="stp"><div class="hd"><span class="num">${s.n||''}</span>${s.title||''}</div><div class="bd">`;
+      if (s.sw && s.sw.length) html += `<div class="swrow"><span class="lab">开关:</span>${s.sw.map(swChip).join('')}</div>`;
+      if (s.act) html += `<div class="ln"><span class="k">动作</span><span class="v">${s.act}</span></div>`;
+      if (s.show) html += `<div class="ln show"><span class="k">现象</span>${s.seg?`<span class="seg">${s.seg}</span>`:''}<span class="v">${s.show}</span></div>`;
+      if (s.why) html += `<div class="ln"><span class="k">原因</span><span class="v" style="color:#5a6048;font-weight:400">${s.why}</span></div>`;
+      html += `</div></div>`;
+    });
+    if (tg.outro) html += `<p style="margin:10px 0 0;color:#5a6048">${tg.outro}</p>`;
+    root.innerHTML = html;
+    return det;
+  }
+  function buildBusDemo(cfg) {
+    const drivers = cfg.drivers.map(d => ({ ...d }));
+    const det = h(`<details open><summary>🔴 总线冲突 · 可视化演示（无需 Proteus，点开关直接看红）</summary>
+      <div class="card"><div class="busdemo"></div></div></details>`);
+    const root = det.querySelector('.busdemo');
+    const presets = (cfg.presets || []).map((p, i) => `<button data-p="${i}">${p.label}</button>`).join('');
+    root.innerHTML =
+      (cfg.note ? `<p style="margin:0 0 10px;color:#5a6048">${cfg.note}</p>` : '') +
+      (presets ? `<div class="presets"><span style="color:#8a8f7c;font-size:12px;align-self:center">一键预设：</span>${presets}</div>` : '') +
+      `<div class="drvlist"></div><div class="busout"></div>`;
+    const list = root.querySelector('.drvlist');
+    const out = root.querySelector('.busout');
+    const hex2 = v => v.toString(16).toUpperCase().padStart(2, '0');
+    const bitCells = (val, big) => {
+      let s = `<div class="bits${big ? ' busbits' : ''}">`;
+      for (let b = 7; b >= 0; b--) { const on = (val >> b) & 1; s += `<div class="bit ${on ? 'one' : 'zero'}">${on}</div>`; }
+      return s + `</div>`;
+    };
+    drivers.forEach((d, i) => {
+      list.appendChild(h(
+        `<div class="drv" data-i="${i}">
+           <span class="nm">${d.label}</span>
+           <span class="src">源:${d.src}</span>
+           <span class="en${d.enabled ? ' on' : ''}" data-en>${d.en} = ${d.enabled ? '0 · 使能↑' : '1 · 断开'}</span>
+           <span class="valbox"><label>值</label><input class="hex" maxlength="2" value="${hex2(d.val)}"> <span class="bitprev">${bitCells(d.val)}</span></span>
+         </div>`));
+    });
+    function compute() {
+      const bits = []; let conflict = false, allZ = true;
+      for (let b = 0; b < 8; b++) {
+        let driven = null, bad = false;
+        drivers.forEach(d => { if (!d.enabled) return; const bit = (d.val >> b) & 1; if (driven === null) driven = bit; else if (driven !== bit) bad = true; });
+        if (driven === null) bits[b] = 'Z';
+        else if (bad) { bits[b] = 'X'; conflict = true; allZ = false; }
+        else { bits[b] = driven; allZ = false; }
+      }
+      return { bits, state: conflict ? 'conflict' : (allZ ? 'hiz' : 'ok') };
+    }
+    function render() {
+      drivers.forEach((d, i) => {
+        const row = list.querySelector(`.drv[data-i="${i}"]`);
+        const en = row.querySelector('[data-en]');
+        en.classList.toggle('on', d.enabled);
+        en.textContent = `${d.en} = ${d.enabled ? '0 · 使能↑' : '1 · 断开'}`;
+        row.querySelector('.bitprev').innerHTML = bitCells(d.val);
+      });
+      const r = compute();
+      let cells = '<div class="bits busbits">';
+      for (let b = 7; b >= 0; b--) {
+        const v = r.bits[b];
+        if (v === 'X') cells += `<div class="bit x" title="位${b}：两路驱动 0 与 1 相撞">X</div>`;
+        else if (v === 'Z') cells += `<div class="bit z" title="位${b}：无驱动（高阻）">Z</div>`;
+        else cells += `<div class="bit ${v ? 'one' : 'zero'}">${v}</div>`;
+      }
+      cells += '</div>';
+      const axis = '<div class="axis">' + [7,6,5,4,3,2,1,0].map(b => `<span>${b}</span>`).join('') + '</div>';
+      let col, bg, verdict, right;
+      if (r.state === 'conflict') {
+        col = '#8a160a'; bg = '#fdecea';
+        const n = r.bits.filter(x => x === 'X').length;
+        verdict = `🔴 总线冲突 CONTENTION`;
+        right = `<span style="color:#a3271a">${n} 位相撞 → 显示乱码 / 探针闪红。这就是 Proteus 把总线标红的情形！</span>`;
+      } else if (r.state === 'hiz') {
+        col = '#aaa'; bg = '#f4f3ea';
+        verdict = `⚪ 总线高阻 Hi-Z`;
+        right = `<span style="color:#8a8f7c">三态全断，无人驱动，显示器灰/乱跳（正常）。</span>`;
+      } else {
+        let v = 0; r.bits.forEach((x, i) => { if (x === 1) v |= (1 << i); });
+        col = '#1e6b22'; bg = '#eef6ea';
+        verdict = `✅ 总线正常`;
+        right = `<span class="hexbig" style="color:#a3271a">${hex2(v)}</span><span style="color:#5a6048">H · 单一来源驱动，显示稳定</span>`;
+      }
+      out.innerHTML = `<div class="busrow" style="border-color:${col};background:${bg}">
+          <span class="verdict" style="color:${col}">${verdict}</span>
+          <div><div style="font-size:10px;color:#a8ad97;margin-bottom:2px">BUS7 ← 位 → BUS0</div>${cells}${axis}</div>
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">${right}</div>
+        </div>`;
+    }
+    root.addEventListener('click', e => {
+      const en = e.target.closest('[data-en]');
+      if (en) { const i = +en.closest('.drv').dataset.i; drivers[i].enabled = !drivers[i].enabled; render(); return; }
+      const pb = e.target.closest('[data-p]');
+      if (pb) {
+        const p = cfg.presets[+pb.dataset.p];
+        drivers.forEach(d => { const s = p.set[d.key]; if (s) { d.enabled = s[0]; d.val = s[1]; } });
+        list.querySelectorAll('.drv').forEach((row, i) => { row.querySelector('input.hex').value = hex2(drivers[i].val); });
+        render();
+      }
+    });
+    root.addEventListener('input', e => {
+      const inp = e.target.closest('input.hex');
+      if (!inp) return;
+      const i = +inp.closest('.drv').dataset.i;
+      const v = parseInt(inp.value.replace(/[^0-9a-fA-F]/g, ''), 16);
+      drivers[i].val = isNaN(v) ? 0 : (v & 0xFF);
+      render();
+    });
+    render();
+    return det;
+  }
+  function buildNetlist(exp, sc, sec) {
+    const order = n => n==='VCC'?2:(n==='GND'?1:0);
+    const nets = Object.keys(sc.netUse).sort((a,b)=> order(a)-order(b) ||
+      a.localeCompare(b, 'en', {numeric:true}));
+    const dl = document.createElement('datalist'); dl.id = `nets-${exp.id}`;
+    nets.forEach(n => { const o=document.createElement('option'); o.value=n; dl.appendChild(o); });
+    sec.appendChild(dl);
+    const rows = nets.map(n => {
+      const pts = sc.netUse[n];
+      const col = sc.color(n);
+      return `<tr><td style="white-space:nowrap"><input type="checkbox"> <span class="netchip" data-n="${esc(n)}" style="color:${col};border-color:${col}">${esc(n)}</span></td>
+        <td style="text-align:center">${pts.length}</td><td class="mono" style="font-size:11.5px">${pts.map(esc).join('　')}</td></tr>`;
+    }).join('');
+    const div = sec.querySelector('.netlist');
+    div.innerHTML = `<table class="tb"><tr><th>✔ 网络</th><th>点数</th><th>该网络上的全部连接点（同名标号即相连）</th></tr>${rows}</table>`;
+    div.addEventListener('click', e => {
+      const c = e.target.closest('.netchip');
+      if (c) { sc.setHL(c.dataset.n); sec.querySelector('.schwrap').scrollIntoView({behavior:'smooth',block:'center'}); }
+    });
+  }
+  function activate(id) {
+    document.querySelectorAll('.exp-section').forEach(s=>s.classList.toggle('active', s.id===id));
+    document.querySelectorAll('#side a.nav').forEach(a=>a.classList.toggle('active', a.hash===`#${id}`));
+    const exp = EXPERIMENTS.find(e=>e.id===id);
+    if (exp && !scenes[id]) {
+      const sec = document.getElementById(id);
+      scenes[id] = SCH.renderScene(sec.querySelector('.schwrap'), exp);
+      buildNetlist(exp, scenes[id], sec);
+    }
+    localStorage.setItem('proteus-sch-tab', id);
+    history.replaceState(null,'',`#${id}`);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName==='INPUT') return;
+    const cur = EXPERIMENTS.findIndex(x=>document.getElementById(x.id).classList.contains('active'));
+    if (e.key==='ArrowRight' && cur < EXPERIMENTS.length-1) activate(EXPERIMENTS[cur+1].id);
+    if (e.key==='ArrowLeft' && cur > 0) activate(EXPERIMENTS[cur-1].id);
+  });
+  if (location.search.includes('shot')) document.body.classList.add('shot');
+  const want = location.hash.slice(1) || localStorage.getItem('proteus-sch-tab');
+  activate(EXPERIMENTS.some(e=>e.id===want) ? want : EXPERIMENTS[0].id);
+})();
+</script>
+<script>
+/* ====== ★在线运行仿真★：实时数码管模拟器 ====== */
+/* ===========================================================================
+ *  ▶ 在线运行仿真面板（实时数码管）—— 与原理图同步的微程序级模拟器
+ *  忠实复现 取指→执行 两段式微程序；三只七段数码管显示 RA/RB/RC。
+ *  程序：LDA X→RA(6) · LDA Y→RB(5) · LDA Z→RC(4) · ADD RA RB→RB(B) · SUB RB RC→RB(7)
+ * ======================================================================== */
+(function(){
+  // ---------- 机器模型 ----------
+  function buildMachine(){
+    const mem = new Array(256).fill(0);
+    const load = [
+      [0x00,0x10],[0x01,0x40], [0x02,0x11],[0x03,0x41], [0x04,0x12],[0x05,0x42],
+      [0x06,0x20], [0x07,0x30], [0x08,0x00],
+      [0x40,0x06],[0x41,0x05],[0x42,0x04],
+    ];
+    load.forEach(([a,v])=>mem[a]=v);
+    return { mem, PC:0,AR:0,IR:0,RA:0,RB:0,RC:0,DR1:0,DR2:0,ALU:0,BUS:null, uPC:'F0', halted:false, instrDone:0 };
+  }
+  // 微程序（uA = 微地址；txt = 微操作；na = 顺序下址；p = 按操作码映射转移）
+  const UC = {
+    F0 :{uA:'00', txt:'PC → AR',                 bs:'PC', ld:'AR',  na:'F1'},
+    F1 :{uA:'01', txt:'M[AR] → IR, PC+1, 译码转移', bs:'RAM',ld:'IR', pcinc:true, p:true},
+    LDA_RA0:{uA:'10',txt:'PC → AR',              bs:'PC', ld:'AR',  na:'LDA_RA1'},
+    LDA_RA1:{uA:'11',txt:'M[AR] → AR(=X), PC+1', bs:'RAM',ld:'AR',  pcinc:true, na:'LDA_RA2'},
+    LDA_RA2:{uA:'12',txt:'M[X] → RA',            bs:'RAM',ld:'RA',  na:'F0'},
+    LDA_RB0:{uA:'14',txt:'PC → AR',              bs:'PC', ld:'AR',  na:'LDA_RB1'},
+    LDA_RB1:{uA:'15',txt:'M[AR] → AR(=Y), PC+1', bs:'RAM',ld:'AR',  pcinc:true, na:'LDA_RB2'},
+    LDA_RB2:{uA:'16',txt:'M[Y] → RB',            bs:'RAM',ld:'RB',  na:'F0'},
+    LDA_RC0:{uA:'18',txt:'PC → AR',              bs:'PC', ld:'AR',  na:'LDA_RC1'},
+    LDA_RC1:{uA:'19',txt:'M[AR] → AR(=Z), PC+1', bs:'RAM',ld:'AR',  pcinc:true, na:'LDA_RC2'},
+    LDA_RC2:{uA:'1A',txt:'M[Z] → RC',            bs:'RAM',ld:'RC',  na:'F0'},
+    ADD0:{uA:'20',txt:'RA → DR1',                bs:'RA', ld:'DR1', na:'ADD1'},
+    ADD1:{uA:'21',txt:'RB → DR2',                bs:'RB', ld:'DR2', na:'ADD2'},
+    ADD2:{uA:'22',txt:'DR1 + DR2 → RB (ALU)',    bs:'ALU',alu:'ADD',ld:'RB', na:'F0'},
+    SUB0:{uA:'28',txt:'RB → DR1',                bs:'RB', ld:'DR1', na:'SUB1'},
+    SUB1:{uA:'29',txt:'RC → DR2',                bs:'RC', ld:'DR2', na:'SUB2'},
+    SUB2:{uA:'2A',txt:'DR1 − DR2 → RB (ALU)',    bs:'ALU',alu:'SUB',ld:'RB', na:'F0'},
+    HALT:{uA:'3F',txt:'停机（原地循环）',          halt:true, na:'HALT'},
+  };
+  const MAP = { 0x10:'LDA_RA0',0x11:'LDA_RB0',0x12:'LDA_RC0',0x20:'ADD0',0x30:'SUB0',0x00:'HALT' };
+  const OPNAME = { 0x10:'LDA →RA',0x11:'LDA →RB',0x12:'LDA →RC',0x20:'ADD RA,RB→RB',0x30:'SUB RB,RC→RB',0x00:'HALT' };
+  // 机器程序（用于列表显示）
+  const PROG = [
+    {a:0x00,op:0x10,b:0x40,asm:'LDA  X, RA',cmt:'M[X]→RA'},
+    {a:0x02,op:0x11,b:0x41,asm:'LDA  Y, RB',cmt:'M[Y]→RB'},
+    {a:0x04,op:0x12,b:0x42,asm:'LDA  Z, RC',cmt:'M[Z]→RC'},
+    {a:0x06,op:0x20,b:null,asm:'ADD  RA, RB',cmt:'(RA)+(RB)→RB'},
+    {a:0x07,op:0x30,b:null,asm:'SUB  RB, RC',cmt:'(RB)-(RC)→RB'},
+    {a:0x08,op:0x00,b:null,asm:'HLT',        cmt:'停机'},
+  ];
+
+  function micro(m){
+    const mi = UC[m.uPC]; m.cur = mi;
+    if(mi.halt){ m.halted=true; m.BUS=null; m.uPC=mi.na; return mi; }
+    let bus = null;
+    switch(mi.bs){
+      case 'PC':  bus=m.PC; break;
+      case 'RAM': bus=m.mem[m.AR]; break;
+      case 'RA':  bus=m.RA; break;
+      case 'RB':  bus=m.RB; break;
+      case 'RC':  bus=m.RC; break;
+      case 'ALU': bus = mi.alu==='ADD' ? (m.DR1+m.DR2)&0xFF : (m.DR1-m.DR2)&0xFF; m.ALU=bus; break;
+      default: bus=null;
+    }
+    m.BUS = bus;
+    if(mi.ld && bus!==null) m[mi.ld] = bus & 0xFF;
+    if(mi.pcinc) m.PC = (m.PC+1)&0xFF;
+    m.uPC = mi.p ? MAP[m.IR] : mi.na;
+    if(m.uPC==='F0') m.instrDone++;
+    return mi;
+  }
+
+  // ---------- 七段数码管（SVG，按十六进制点亮）----------
+  const SEG = { // 位序 a b c d e f g
+    0:[1,1,1,1,1,1,0], 1:[0,1,1,0,0,0,0], 2:[1,1,0,1,1,0,1], 3:[1,1,1,1,0,0,1],
+    4:[0,1,1,0,0,1,1], 5:[1,0,1,1,0,1,1], 6:[1,0,1,1,1,1,1], 7:[1,1,1,0,0,0,0],
+    8:[1,1,1,1,1,1,1], 9:[1,1,1,1,0,1,1], 10:[1,1,1,0,1,1,1],11:[0,0,1,1,1,1,1],
+    12:[1,0,0,1,1,1,0],13:[0,1,1,1,1,0,1],14:[1,0,0,1,1,1,1],15:[1,0,0,0,1,1,1] };
+  const HEX = '0123456789ABCDEF';
+  // 段坐标（局部坐标，digit 64×112）
+  const SEGPTS = {
+    a:[14,10,50,10], b:[52,13,52,53], c:[52,59,52,99], d:[14,102,50,102],
+    e:[12,59,12,99], f:[12,13,12,53], g:[14,56,50,56] };
+  const NSV='http://www.w3.org/2000/svg';
+  function mkDigit(label){
+    const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px';
+    const svg=document.createElementNS(NSV,'svg'); svg.setAttribute('viewBox','0 0 64 112'); svg.setAttribute('width','78'); svg.setAttribute('height','136');
+    const bg=document.createElementNS(NSV,'rect'); bg.setAttribute('x','0');bg.setAttribute('y','0');bg.setAttribute('width','64');bg.setAttribute('height','112');
+    bg.setAttribute('rx','7'); bg.setAttribute('fill','#15180f'); bg.setAttribute('stroke','#3a3f2c'); bg.setAttribute('stroke-width','1.4'); svg.appendChild(bg);
+    const segs={};
+    for(const k in SEGPTS){ const p=SEGPTS[k]; const ln=document.createElementNS(NSV,'line');
+      ln.setAttribute('x1',p[0]);ln.setAttribute('y1',p[1]);ln.setAttribute('x2',p[2]);ln.setAttribute('y2',p[3]);
+      ln.setAttribute('stroke-width','8');ln.setAttribute('stroke-linecap','round'); svg.appendChild(ln); segs[k]=ln; }
+    wrap.appendChild(svg);
+    const cap=document.createElement('div'); cap.textContent=label;
+    cap.style.cssText='font:700 15px IBM Plex Mono,monospace;color:#3c4430;letter-spacing:1px';
+    wrap.appendChild(cap);
+    const hexv=document.createElement('div'); hexv.style.cssText='font:700 12px IBM Plex Mono,monospace;color:#a3271a';
+    wrap.appendChild(hexv);
+    return { wrap, segs, hexv, set(v){ const m=SEG[v&0xF]; const names=['a','b','c','d','e','f','g'];
+      names.forEach((nm,i)=>{ const on=m[i];
+        segs[nm].setAttribute('stroke', on?'#ff3b2f':'#2a0d0a');
+        segs[nm].style.filter = on?'drop-shadow(0 0 3px #ff5a44)':'none'; });
+      hexv.textContent = '= '+HEX[v&0xF]+'H ('+(v&0xFF)+')'; } };
+  }
+
+  // ---------- 面板 UI ----------
+  function build(){
+    const main=document.getElementById('main'); if(!main) return;
+    // 注入样式
+    const st=document.createElement('style'); st.textContent=`
+      #simpanel .card{background:#fbfaf3}
+      #simpanel .simhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+      #simpanel button.sim{border:1px solid #b9bda6;border-radius:7px;padding:7px 14px;font:600 13px system-ui;cursor:pointer;background:#fff;color:#23281c}
+      #simpanel button.sim:hover{background:#f6f5ea;border-color:#8a8f7c}
+      #simpanel button.sim.run{background:#1e6b22;color:#fff;border-color:#1a5b1d}
+      #simpanel button.sim.run:hover{background:#185a1c}
+      #simpanel .panes{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}
+      #simpanel .disp{display:flex;gap:26px;padding:18px 22px;background:#23281c;border-radius:12px;border:2px solid #11140d;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+      #simpanel .disp .cap{color:#aeb39a}
+      #simpanel .stat{font:12.5px IBM Plex Mono,monospace;color:#3c4430;line-height:1.85}
+      #simpanel .stat b{color:#982b22}
+      #simpanel .micro{background:#fff8e8;border:1px solid #e2c98a;border-left:4px solid #d49a2a;border-radius:7px;padding:9px 13px;margin:10px 0;font:13px IBM Plex Mono,monospace}
+      #simpanel .micro .ua{display:inline-block;min-width:30px;background:#3c4430;color:#fff;border-radius:4px;padding:1px 7px;margin-right:8px;font-weight:700}
+      #simpanel table.pg{border-collapse:collapse;font:12px IBM Plex Mono,monospace}
+      #simpanel table.pg td{border:1px solid #ddd9c3;padding:3px 9px}
+      #simpanel table.pg tr.on{background:#fde7b8;font-weight:700}
+      #simpanel table.pg tr.done{color:#9aa08a}
+      #simpanel .regs{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+      #simpanel .regs span{font:12px IBM Plex Mono,monospace;background:#eef0e2;border:1px solid #d7d3bd;border-radius:5px;padding:2px 8px}
+      #simpanel .regs span b{color:#1a3fbf}
+      #simpanel .busline{margin-top:8px;font:12px IBM Plex Mono,monospace;color:#5a6048}
+      #simpanel .busline .v{background:#15180f;color:#ff5a44;border-radius:4px;padding:1px 8px;font-weight:700}
+    `; document.head.appendChild(st);
+
+    const det=document.createElement('details'); det.id='simpanel'; det.open=true; det.style.margin='0 0 16px';
+    det.innerHTML='<summary style="cursor:pointer;font-size:16px;font-weight:700;color:#fff;background:#1e6b22;border-radius:8px;padding:11px 18px">▶ 在线运行仿真（实时数码管 · 单步/连续 · 无需 Proteus）</summary>';
+    const card=document.createElement('div'); card.className='card'; card.style.cssText='border-radius:0 0 8px 8px;border-top:none';
+    det.appendChild(card);
+
+    card.innerHTML=`
+      <div class="simhead">
+        <button class="sim run" data-a="run">▶ 连续运行</button>
+        <button class="sim" data-a="ustep">⏭ 单步(微指令)</button>
+        <button class="sim" data-a="istep">⏩ 单步(整条指令)</button>
+        <button class="sim" data-a="reset">⟲ 复位</button>
+        <span style="color:#5a6048;font-size:12.5px">程序：LDA X→RA · LDA Y→RB · LDA Z→RC · ADD RA RB→RB · SUB RB RC→RB（X=6 Y=5 Z=4）</span>
+      </div>
+      <div class="panes">
+        <div>
+          <div class="disp" id="disp"></div>
+          <div class="busline">当前总线 BUS：<span class="v" id="busv">高阻 Z</span></div>
+          <div class="regs" id="regs"></div>
+        </div>
+        <div>
+          <div class="micro" id="microbox"><span class="ua">--</span>就绪：点击“连续运行”或“单步”开始</div>
+          <div class="stat" id="stat"></div>
+          <table class="pg" id="pg"><tbody></tbody></table>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12.5px;color:#5a6048">
+        预期结果：<b style="color:#982b22">RA=6 · RB: 5 → <span style="color:#1e6b22">B</span> → 7 · RC=4</b>。
+        其中 ADD 后 RB=6+5=11=<b style="color:#982b22">B</b>H（十六进制），SUB 后 RB=11−4=<b style="color:#982b22">7</b>。
+      </div>`;
+
+    // 插到图例框之后、章节之前
+    const legend=document.getElementById('legendbox');
+    if(legend && legend.parentNode) legend.parentNode.insertBefore(det, legend.nextSibling);
+    else main.insertBefore(det, main.firstChild);
+
+    // 数码管
+    const disp=card.querySelector('#disp');
+    const dRA=mkDigit('RA'), dRB=mkDigit('RB'), dRC=mkDigit('RC');
+    [dRA,dRB,dRC].forEach(d=>{ disp.appendChild(d.wrap); });
+
+    // 程序表
+    const pgbody=card.querySelector('#pg tbody');
+    pgbody.innerHTML = '<tr><td colspan="4" style="background:#eef0e2;font-weight:700">主存程序（地址 / 机器码 / 汇编 / 注释）</td></tr>' +
+      PROG.map((p,i)=>`<tr data-i="${i}"><td>${hx2(p.a)}</td><td>${hx2(p.op)}${p.b!=null?' '+hx2(p.b):'   '}</td><td>${p.asm}</td><td style="color:#7d8470">${p.cmt}</td></tr>`).join('');
+
+    let M=buildMachine(); let timer=null;
+    function hx2(v){ return v.toString(16).toUpperCase().padStart(2,'0'); }
+    window.__hx2=hx2;
+
+    function render(){
+      dRA.set(M.RA); dRB.set(M.RB); dRC.set(M.RC);
+      const mi=M.cur||{uA:'--',txt:'就绪'};
+      card.querySelector('#microbox').innerHTML = `<span class="ua">${mi.uA||'--'}</span>${M.halted?'⏹ 已停机':(mi.txt||'就绪')}`;
+      card.querySelector('#busv').textContent = (M.BUS==null?'高阻 Z':hx2(M.BUS)+'H');
+      const opn = OPNAME[M.IR]!=null?OPNAME[M.IR]:'--';
+      card.querySelector('#stat').innerHTML =
+        `PC=<b>${hx2(M.PC)}</b>  AR=<b>${hx2(M.AR)}</b>  IR=<b>${hx2(M.IR)}</b> <span style="color:#7d8470">(${opn})</span>  μAR=<b>${mi.uA||'--'}</b>`+
+        `<br>DR1=<b>${hx2(M.DR1)}</b>  DR2=<b>${hx2(M.DR2)}</b>  ALU=<b>${hx2(M.ALU)}</b>  已完成指令: <b>${M.instrDone}</b>`;
+      card.querySelector('#regs').innerHTML =
+        ['RA','RB','RC'].map(r=>`<span>${r}=<b>${hx2(M[r])}</b> (${M[r]})</span>`).join('');
+      // 高亮当前指令行
+      const rows=pgbody.querySelectorAll('tr[data-i]');
+      rows.forEach(tr=>{ tr.classList.remove('on','done'); });
+      // 当前 PC 对应的程序行
+      let idx=PROG.findIndex(p=>p.a===M.PC || (p.b!=null && p.a+1===M.PC) );
+      if(M.halted) idx=PROG.length-1;
+      PROG.forEach((p,i)=>{ const tr=pgbody.querySelector(`tr[data-i="${i}"]`); if(!tr)return;
+        if(i<M.instrDone) tr.classList.add('done'); });
+      if(idx>=0){ const tr=pgbody.querySelector(`tr[data-i="${idx}"]`); if(tr) tr.classList.add('on'); }
+    }
+    function uStep(){ if(M.halted){return;} micro(M); render(); if(M.halted) stopRun(); }
+    function iStep(){ if(M.halted)return; const before=M.instrDone; let guard=0; do{ micro(M); guard++; }while(!M.halted && M.instrDone===before && guard<50); render(); if(M.halted) stopRun(); }
+    function stopRun(){ if(timer){ clearInterval(timer); timer=null; } const b=card.querySelector('[data-a="run"]'); b.textContent='▶ 连续运行'; b.classList.add('run'); }
+    function startRun(){ const b=card.querySelector('[data-a="run"]'); b.textContent='⏸ 暂停'; b.classList.remove('run');
+      timer=setInterval(()=>{ micro(M); render(); if(M.halted) stopRun(); }, 220); }
+    function reset(){ stopRun(); M=buildMachine(); M.cur=null; render(); }
+
+    card.querySelector('.simhead').addEventListener('click', e=>{
+      const a=e.target.dataset && e.target.dataset.a; if(!a)return;
+      if(a==='reset') reset();
+      else if(a==='ustep'){ stopRun(); uStep(); }
+      else if(a==='istep'){ stopRun(); iStep(); }
+      else if(a==='run'){ if(timer) stopRun(); else startRun(); }
+    });
+    reset();
+  }
+
+  // —— 测试钩子（node 环境下导出引擎，供单元测试；浏览器忽略）——
+  if(typeof module!=='undefined' && module.exports){ module.exports={ buildMachine, micro, UC, MAP, SEG, OPNAME }; }
+
+  if(typeof document!=='undefined'){
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', build);
+    else build();
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+微程序控制器 LDA/ADD/SUB —— 烧录文件说明
+====================================================
+
+格式：Intel HEX（Proteus「Edit Component → Image File」直接选用）。
+另在 bin/ 下提供等价的二进制 .BIN（若元件按二进制装载时使用）。
+
+文件 → 芯片 对应：
+  RAM.HEX  → U_RAM (2764)        主存(程序存储器)：程序 + 数据（本指令集只读取数）
+  uM0.HEX  → uM0   (2764)        控存第0片：微指令 D0..D7 = BS0..2,LDRA,LDRB,LDRC,LDDR1,LDDR2
+  uM1.HEX  → uM1   (2764)        控存第1片：LDAR,LDIR,PC_INC,ALU_M,ALU_S0..S3
+  uM2.HEX  → uM2   (2764)        控存第2片：ALU_CN,P0,NA0..NA5
+  MAP.HEX  → U_MAP (2764)        地址映射：操作码(总线 D0..5) → 微程序入口
+
+※ 主存改用 2764 EPROM（不用 6116 SRAM）：本指令集只从主存取数、不写主存，
+  故主存可用 EPROM 装程序+数据，并能直接「Image File」烧录（SRAM 在多数 Proteus 版本无法装镜像）。
+
+装载步骤(Proteus)：双击芯片 → Edit Component → Image File → 选对应 .HEX → OK；
+  Debug → Memory Contents 可核对。
+  接线：主存 2764 地址 A0..A7 接 AR、A8..A12 接 GND，~CE=GND、~OE=/RAM_BUS；
+       三片控存地址 A0..A5 并联接 μAR，A6..A12 接 GND，~CE=~OE=GND 常读。
+
+------------------------------------------------
+一、主存 RAM.HEX（地址:数据，十六进制）
+------------------------------------------------
+  程序段：
+   00:10  LDA  X,RA      01:40 (X=40H)
+   02:11  LDA  Y,RB      03:41 (Y=41H)
+   04:12  LDA  Z,RC      05:42 (Z=42H)
+   06:20  ADD  RA,RB→RB
+   07:30  SUB  RB,RC→RB
+   08:00  HLT
+  数据段：
+   40:06 (X=6)   41:05 (Y=5)   42:04 (Z=4)
+
+------------------------------------------------
+二、控存（24位微指令 = uM2:uM1:uM0），并附字段展开
+------------------------------------------------
+μA  uM0 uM1 uM2 | 微操作              | 控制信号(置1者)
+00  01  01  04  | PC→AR            | BS0 LDAR NA0  (下址 NA=01)
+01  02  06  02  | M[AR]→IR,PC+1,译码 | BS1 LDIR PC_INC P0  (下址 NA=00)
+10  01  01  44  | PC→AR            | BS0 LDAR NA0 NA4  (下址 NA=11)
+11  02  05  48  | M[AR]→AR,PC+1    | BS1 LDAR PC_INC NA1 NA4  (下址 NA=12)
+12  0A  00  00  | M[X]→RA          | BS1 LDRA  (下址 NA=00)
+14  01  01  54  | PC→AR            | BS0 LDAR NA0 NA2 NA4  (下址 NA=15)
+15  02  05  58  | M[AR]→AR,PC+1    | BS1 LDAR PC_INC NA1 NA2 NA4  (下址 NA=16)
+16  12  00  00  | M[Y]→RB          | BS1 LDRB  (下址 NA=00)
+18  01  01  64  | PC→AR            | BS0 LDAR NA0 NA3 NA4  (下址 NA=19)
+19  02  05  68  | M[AR]→AR,PC+1    | BS1 LDAR PC_INC NA1 NA3 NA4  (下址 NA=1A)
+1A  22  00  00  | M[Z]→RC          | BS1 LDRC  (下址 NA=00)
+20  44  00  84  | RA→DR1           | BS2 LDDR1 NA0 NA5  (下址 NA=21)
+21  85  00  88  | RB→DR2           | BS0 BS2 LDDR2 NA1 NA5  (下址 NA=22)
+22  13  90  01  | DR1+DR2→RB       | BS0 BS1 LDRB ALU_S0 ALU_S3 ALU_CN  (下址 NA=00)
+28  45  00  A4  | RB→DR1           | BS0 BS2 LDDR1 NA0 NA3 NA5  (下址 NA=29)
+29  86  00  A8  | RC→DR2           | BS1 BS2 LDDR2 NA1 NA3 NA5  (下址 NA=2A)
+2A  13  60  00  | DR1−DR2→RB       | BS0 BS1 LDRB ALU_S1 ALU_S2  (下址 NA=00)
+3F  00  00  FC  | 停机               | NA0 NA1 NA2 NA3 NA4 NA5  (下址 NA=3F)
+
+  注：未列出的微地址 = 00 00 00（无操作）。
+
+------------------------------------------------
+三、地址映射 MAP.HEX（操作码 → 微程序入口微地址）
+------------------------------------------------
+  地址=操作码低6位，数据=入口微地址(MAP0..5)：
+   10→10  (LDA→RA)    11→14 (LDA→RB)    12→18 (LDA→RC)
+   20→20  (ADD)       30→28 (SUB)       00→3F (HLT)
+   其余未定义操作码 → 3F（停机，安全兜底）
+
+------------------------------------------------
+运行预期：RA=6 ; RB=5 →(ADD) B →(SUB) 7 ; RC=4。
+（B=十进制11；数码管需「十六进制→七段译码」方能显示 A–F。）
